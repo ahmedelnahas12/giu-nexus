@@ -13,7 +13,7 @@ GIU Nexus connects university students with internship and job opportunities thr
 | ahmedelnahas12 | Schema & PR Workflow |
 | Aya Mohamed | Team Contributor |
 | omar-abdelhadi | Team Contributor |
-
+| ahmed salah | Team Contributor |
 ## Tech Stack
 
 - **Frontend:** React, Axios

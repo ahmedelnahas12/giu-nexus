@@ -26,7 +26,30 @@ const jobPostSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
+  },
+
+  // Added by you
+  requirements: {
+    type: [String],
+    required: true
+  },
+  salary: {
+    type: Number
+  },
+  category: {
+    type: String,
+    enum: ['Frontend', 'Backend', 'AI/ML', 'DevOps', 'Data Engineering', 'Other']
+  },
+  totalSlots: {
+    type: Number,
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ['open', 'closed'],
+    default: 'open'
   }
+
 }, { timestamps: true });
 
 const JobPost = mongoose.model('JobPost', jobPostSchema);

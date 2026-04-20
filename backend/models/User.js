@@ -40,7 +40,16 @@ const userSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
-      default: "pending",
+      default: function () {
+        return this.role === "recruiter" ? "pending" : undefined;
+      },
+      validate: {
+        validator: function (value) {
+          if (this.role !== "recruiter") return value === undefined;
+          return ["pending", "approved", "rejected"].includes(value);
+        },
+        message: "status is only applicable for recruiter accounts",
+      },
     },
   },
   { timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" } }

@@ -8,10 +8,11 @@ GIU Nexus connects university students with internship and job opportunities thr
 
 | Name | Role |
 |------|------|
-| [Team Member 1] | User Schema / Authentication |
-| [Team Member 2] | Job Schema / Job Listings |
-| [Team Member 3] | Application Schema / Application Tracking |
-| [Team Member 4] | Frontend / UI |
+| eyadazab1 | Team Lead / Core Backend |
+| Ahmed Mohamed | Backend Contributor |
+| ahmedelnahas12 | Schema & PR Workflow |
+| Aya Mohamed | Team Contributor |
+| omar-abdelhadi | Team Contributor |
 
 ## Tech Stack
 

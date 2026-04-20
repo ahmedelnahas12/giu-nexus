@@ -1,13 +1,33 @@
-// JobPost model placeholder
 const mongoose = require('mongoose');
 
 const jobPostSchema = new mongoose.Schema({
-  title: String,
-  description: String,
-  company: String,
-  location: String,
-  salary: String,
-  postedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-});
+  title: {
+    type: String,
+    required: true
+  },
+  companyName: {
+    type: String,
+    required: true
+  },
+  jobDescription: {
+    type: String,
+    required: true
+  },
+  location: {
+    type: String,
+    required: true
+  },
+  jobType: {
+    type: String,
+    required: true,
+    enum: ['Full-time', 'Part-time', 'Internship', 'Freelance']
+  },
+  recruiter: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  }
+}, { timestamps: true });
 
-module.exports = mongoose.model('JobPost', jobPostSchema);
+const JobPost = mongoose.model('JobPost', jobPostSchema);
+module.exports = JobPost;

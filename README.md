@@ -11,8 +11,12 @@ GIU Nexus connects university students with internship and job opportunities thr
 | eyadazab1 | Team Lead / Core Backend |
 | Ahmed Mohamed | Application Contributor |
 | Aya Mohamed | JobPost Contributor |
+| Aya eldabea | JobPost Contributor |
 | omar-abdelhadi | User Contributor |
 | ahmed salah | User Contributor |
+| mohammed khaled | Application Contributor |
+
+
 ## Tech Stack
 
 - **Frontend:** React, Axios

@@ -18,8 +18,8 @@ app.use("/api/v1/jobs", require("./routes/jobRoutes"));
 app.use("/api/v1/applications", require("./routes/applicationRoutes"));
 app.use("/api/v1/admin", require("./routes/adminRoutes"));
 
-app.get("/", (req, res) => {
-  res.json({ message: "GIU Nexus API running" });
+app.get("/api/v1/health", (req, res) => {
+  res.status(200).json({ success: true, message: "GIU Nexus API running" });
 });
 
 app.use(errorHandler);

@@ -1,8 +1,15 @@
 const router = require("express").Router();
-const { protect } = require("../middleware/auth");
-const { getProfile, updateProfile } = require("../controllers/userController");
+const { protect, authorize } = require("../middleware/auth");
+const {
+  getUsers,
+  getUserById,
+  updateUserStatus,
+  deleteUser,
+} = require("../controllers/userController");
 
-router.get("/profile", protect, getProfile);
-router.put("/profile", protect, updateProfile);
+router.get("/", protect, authorize("admin"), getUsers);
+router.get("/:id", protect, authorize("admin"), getUserById);
+router.patch("/:id/status", protect, authorize("admin"), updateUserStatus);
+router.delete("/:id", protect, authorize("admin"), deleteUser);
 
 module.exports = router;

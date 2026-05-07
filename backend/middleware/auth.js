@@ -24,10 +24,16 @@ const protect = async (req, res, next) => {
 
         // 3. Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+<<<<<<< HEAD
         const userId = decoded._id || decoded.id;
 
         // 4. Get user from DB
         const user = await User.findById(userId).select('-password');
+=======
+
+        // 4. Get user from DB
+        const user = await User.findById(decoded._id || decoded.id).select('-password');
+>>>>>>> feature/milestone2-start
 
         if (!user) {
             return res.status(401).json({

@@ -1,6 +1,7 @@
 const JobPost = require("../models/JobPost");
 const Application = require("../models/Application");
 const User = require("../models/User");
+const hf = require("../services/hfService");
 const { applyToJob } = require("./applicationController");
 
 const ensureApprovedRecruiter = (user, res) => {
@@ -15,10 +16,44 @@ const ensureApprovedRecruiter = (user, res) => {
   return true;
 };
 
+const cosineSimilarity = (vecA, vecB) => {
+  const dot = vecA.reduce((sum, a, i) => sum + a * vecB[i], 0);
+  const magA = Math.sqrt(vecA.reduce((sum, a) => sum + a * a, 0));
+  const magB = Math.sqrt(vecB.reduce((sum, b) => sum + b * b, 0));
+  return dot / (magA * magB);
+};
+
+const classifyCategory = async (jobDescription) => {
+  try {
+    const result = await hf.zeroShotClassification({
+      model: "facebook/bart-large-mnli",
+      inputs: [jobDescription],
+      parameters: {
+        candidate_labels: [
+          "Frontend",
+          "Backend",
+          "AI/ML",
+          "DevOps",
+          "Data Engineering",
+          "Other",
+        ],
+      },
+    });
+    return result?.[0]?.labels?.[0] || "Other";
+  } catch (e) {
+    return "Other";
+  }
+};
+
 exports.createJob = async (req, res) => {
   if (!ensureApprovedRecruiter(req.user, res)) return;
 
-  const job = await JobPost.create({ ...req.body, recruiter: req.user._id });
+  const category = await classifyCategory(req.body.jobDescription || "");
+  const job = await JobPost.create({
+    ...req.body,
+    category,
+    recruiter: req.user._id,
+  });
   res.status(201).json({
     success: true,
     job,
@@ -26,13 +61,58 @@ exports.createJob = async (req, res) => {
 };
 
 exports.getJobs = async (req, res) => {
-  const jobs = await JobPost.find().populate("recruiter", "name");
-  res.json(jobs);
+  const keyword = req.query.keyword;
+  const location = req.query.location;
+  const type = req.query.type;
+  const status = req.query.status;
+  const page = Number(req.query.page) > 0 ? Number(req.query.page) : 1;
+  const limit = Number(req.query.limit) > 0 ? Number(req.query.limit) : 10;
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+  if (keyword) {
+    filter.$or = [
+      { title: { $regex: keyword, $options: "i" } },
+      { companyName: { $regex: keyword, $options: "i" } },
+      { jobDescription: { $regex: keyword, $options: "i" } },
+    ];
+  }
+  if (location) filter.location = { $regex: location, $options: "i" };
+  if (type) filter.jobType = { $regex: type, $options: "i" };
+  if (status) filter.status = status;
+
+  const [total, jobs] = await Promise.all([
+    JobPost.countDocuments(filter),
+    JobPost.find(filter)
+      .select("title companyName location jobType category status createdAt")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+  ]);
+
+  return res.status(200).json({
+    success: true,
+    total,
+    page,
+    jobs,
+  });
 };
 
 exports.getJob = async (req, res) => {
-  const job = await JobPost.findById(req.params.id);
-  res.json(job);
+  const job = await JobPost.findById(req.params.id).populate(
+    "recruiter",
+    "name email"
+  );
+  if (!job) {
+    return res.status(404).json({
+      success: false,
+      message: "Job not found",
+    });
+  }
+  return res.status(200).json({
+    success: true,
+    job,
+  });
 };
 
 exports.updateJob = async (req, res) => {
@@ -54,7 +134,15 @@ exports.updateJob = async (req, res) => {
     });
   }
 
+  const originalDescription = job.jobDescription;
   Object.assign(job, req.body);
+
+  if (
+    req.body.jobDescription !== undefined &&
+    req.body.jobDescription !== originalDescription
+  ) {
+    job.category = await classifyCategory(job.jobDescription);
+  }
   await job.save();
 
   return res.status(200).json({
@@ -170,4 +258,60 @@ exports.getSavedJobs = async (req, res) => {
     success: true,
     jobs: user.savedJobs || [],
   });
+};
+
+exports.getMyJobs = async (req, res) => {
+  if (!ensureApprovedRecruiter(req.user, res)) return;
+
+  const jobs = await JobPost.find({ recruiter: req.user._id })
+    .sort({ createdAt: -1 })
+    .select("title status jobType createdAt companyName location category");
+
+  return res.status(200).json({
+    success: true,
+    jobs,
+  });
+};
+
+exports.getRecommendedJobs = async (req, res) => {
+  const user = await User.findById(req.user._id);
+  const skills = Array.isArray(user.skills) ? user.skills : [];
+  const studentText = skills.join(", ");
+
+  const jobs = await JobPost.find({ status: "open" }).sort({ createdAt: -1 });
+  const jobTexts = jobs.map((j) =>
+    [j.title, ...(j.requirements || [])].filter(Boolean).join(" ")
+  );
+
+  if (!studentText || jobTexts.length === 0) {
+    return res.status(200).json({
+      success: true,
+      jobs: jobs.map((j) => ({ ...j.toObject(), score: 0 })),
+    });
+  }
+
+  try {
+    const embeddings = await hf.featureExtraction({
+      model: "sentence-transformers/all-MiniLM-L6-v2",
+      inputs: [studentText, ...jobTexts],
+    });
+
+    const studentVec = embeddings[0];
+    const scored = jobs.map((job, idx) => ({
+      ...job.toObject(),
+      score: cosineSimilarity(studentVec, embeddings[idx + 1]),
+    }));
+
+    scored.sort((a, b) => b.score - a.score);
+    return res.status(200).json({
+      success: true,
+      jobs: scored,
+    });
+  } catch (e) {
+    // graceful failure: return jobs without scores
+    return res.status(200).json({
+      success: true,
+      jobs,
+    });
+  }
 };

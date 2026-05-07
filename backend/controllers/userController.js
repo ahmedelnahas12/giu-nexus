@@ -12,5 +12,13 @@ exports.updateProfile = async (req, res) => {
   user.profilePicture = req.body.profilePicture || user.profilePicture;
 
   await user.save();
+  const sendEmail = require("../services/emailService");
+
+const resetUrl = `http://localhost:5000/api/v1/auth/reset-password/${resetToken}`;
+await sendEmail({
+  to: user.email,
+  subject: "Password Reset",
+  text: `Reset your password here: ${resetUrl}`,
+});
   res.json(user);
 };

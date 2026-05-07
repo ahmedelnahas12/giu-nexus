@@ -1,0 +1,21 @@
+const router = require("express").Router();
+const { protect, authorize } = require("../middleware/auth");
+const {
+  createJob,
+  getJobs,
+  getJob,
+  updateJob,
+  deleteJob,
+  applyToJob,
+  getJobApplicants,
+} = require("../controllers/jobController");
+
+router.get("/", getJobs);
+router.get("/:id", getJob);
+router.post("/", protect, authorize("recruiter"), createJob);
+router.patch("/:id", protect, authorize("recruiter"), updateJob);
+router.delete("/:id", protect, authorize("recruiter", "admin"), deleteJob);
+router.post("/:jobId/apply", protect, authorize("jobSeeker"), applyToJob);
+router.get("/:jobId/applicants", protect, authorize("recruiter"), getJobApplicants);
+
+module.exports = router;

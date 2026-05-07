@@ -1,13 +1,7 @@
 const router = require("express").Router();
-const { protect, adminOnly } = require("../middleware/auth");
-const {
-  getPendingUsers,
-  approveUser,
-  rejectUser,
-} = require("../controllers/adminController");
+const { protect, authorize } = require("../middleware/auth");
+const { getAdminStats } = require("../controllers/adminController");
 
-router.get("/users", protect, adminOnly, getPendingUsers);
-router.put("/approve/:id", protect, adminOnly, approveUser);
-router.put("/reject/:id", protect, adminOnly, rejectUser);
+router.get("/stats", protect, authorize("admin"), getAdminStats);
 
 module.exports = router;

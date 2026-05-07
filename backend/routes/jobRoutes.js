@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { protect, recruiterOnly } = require("../middleware/auth");
+const { protect, authorize } = require("../middleware/auth");
 const {
   createJob,
   getJobs,
@@ -10,8 +10,8 @@ const {
 
 router.get("/", getJobs);
 router.get("/:id", getJob);
-router.post("/", protect, recruiterOnly, createJob);
-router.put("/:id", protect, recruiterOnly, updateJob);
-router.delete("/:id", protect, recruiterOnly, deleteJob);
+router.post("/", protect, authorize("recruiter"), createJob);
+router.put("/:id", protect, authorize("recruiter"), updateJob);
+router.delete("/:id", protect, authorize("recruiter"), deleteJob);
 
 module.exports = router;

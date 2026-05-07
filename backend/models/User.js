@@ -33,6 +33,12 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    savedJobs: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "JobPost",
+      },
+    ],
     role: {
       type: String,
       enum: ["jobSeeker", "recruiter", "admin"],

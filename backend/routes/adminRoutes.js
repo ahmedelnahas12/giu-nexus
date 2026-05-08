@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const { protect, authorize } = require("../middleware/auth");
+const asyncHandler = require("../utils/asyncHandler");
 const {
   getPendingUsers,
   approveUser,
@@ -7,9 +8,9 @@ const {
   getAdminStats,
 } = require("../controllers/adminController");
 
-router.get("/users", protect, authorize("admin"), getPendingUsers);
-router.put("/approve/:id", protect, authorize("admin"), approveUser);
-router.put("/reject/:id", protect, authorize("admin"), rejectUser);
-router.get("/stats", protect, authorize("admin"), getAdminStats);
+router.get("/users", protect, authorize("admin"), asyncHandler(getPendingUsers));
+router.put("/approve/:id", protect, authorize("admin"), asyncHandler(approveUser));
+router.put("/reject/:id", protect, authorize("admin"), asyncHandler(rejectUser));
+router.get("/stats", protect, authorize("admin"), asyncHandler(getAdminStats));
 
 module.exports = router;

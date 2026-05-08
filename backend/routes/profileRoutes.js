@@ -1,31 +1,29 @@
 const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/auth');
+const asyncHandler = require("../utils/asyncHandler");
 const {
   getProfile,
   updateProfile,
   changePassword,
   extractProfileSkills,
-  getMyProfile,       // Aliases from the controller
-  updateMyProfile,
-  changeMyPassword
 } = require('../controllers/profileController');
 
 // --- Profile Retrieval ---
-// Supports both your teammate's path (/) and your path (/get)
-router.get("/", protect, getProfile);
-router.get("/get", protect, getProfile);
+// Supports both the main path (/) and your legacy path (/get) for compatibility
+router.get("/", protect, asyncHandler(getProfile));
+router.get("/get", protect, asyncHandler(getProfile));
 
 // --- Profile Updates ---
-// Supports both your teammate's path (/) and your path (/update)
-router.patch("/", protect, updateProfile);
-router.patch("/update", protect, updateProfile);
+// Supports both the main path (/) and your legacy path (/update)
+router.patch("/", protect, asyncHandler(updateProfile));
+router.patch("/update", protect, asyncHandler(updateProfile));
 
 // --- Security ---
-router.patch("/change-password", protect, changePassword);
+router.patch("/change-password", protect, asyncHandler(changePassword));
 
 // --- AI Features ---
-// We use 'protect' here so both Students and Recruiters can extract skills from their bio
-router.post("/extract-skills", protect, extractProfileSkills);
+// Accessible to anyone logged in (JobSeekers or Recruiters) to extract skills from bio
+router.post("/extract-skills", protect, asyncHandler(extractProfileSkills));
 
 module.exports = router;

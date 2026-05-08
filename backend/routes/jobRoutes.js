@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const { protect, authorize } = require("../middleware/auth");
+const asyncHandler = require("../utils/asyncHandler");
 const {
   createJob,
   getJobs,
@@ -14,16 +15,16 @@ const {
   getSavedJobs,
 } = require("../controllers/jobController");
 
-router.get("/recommended", protect, authorize("jobSeeker"), getRecommendedJobs);
-router.get("/my-jobs", protect, authorize("recruiter"), getMyJobs);
-router.get("/", getJobs);
-router.get("/saved", protect, authorize("jobSeeker"), getSavedJobs);
-router.get("/:id", getJob);
-router.post("/", protect, authorize("recruiter"), createJob);
-router.patch("/:id", protect, authorize("recruiter"), updateJob);
-router.delete("/:id", protect, authorize("recruiter", "admin"), deleteJob);
-router.post("/:id/save", protect, authorize("jobSeeker"), toggleSaveJob);
-router.post("/:jobId/apply", protect, authorize("jobSeeker"), applyToJob);
-router.get("/:jobId/applicants", protect, authorize("recruiter"), getJobApplicants);
+router.get("/recommended", protect, authorize("jobSeeker"), asyncHandler(getRecommendedJobs));
+router.get("/my-jobs", protect, authorize("recruiter"), asyncHandler(getMyJobs));
+router.get("/", asyncHandler(getJobs));
+router.get("/saved", protect, authorize("jobSeeker"), asyncHandler(getSavedJobs));
+router.get("/:id", asyncHandler(getJob));
+router.post("/", protect, authorize("recruiter"), asyncHandler(createJob));
+router.patch("/:id", protect, authorize("recruiter"), asyncHandler(updateJob));
+router.delete("/:id", protect, authorize("recruiter", "admin"), asyncHandler(deleteJob));
+router.post("/:id/save", protect, authorize("jobSeeker"), asyncHandler(toggleSaveJob));
+router.post("/:jobId/apply", protect, authorize("jobSeeker"), asyncHandler(applyToJob));
+router.get("/:jobId/applicants", protect, authorize("recruiter"), asyncHandler(getJobApplicants));
 
 module.exports = router;

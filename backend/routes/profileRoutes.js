@@ -1,5 +1,6 @@
 const router = require("express").Router();
 const { protect, authorize } = require("../middleware/auth");
+const asyncHandler = require("../utils/asyncHandler");
 const {
   getMyProfile,
   updateMyProfile,
@@ -7,9 +8,9 @@ const {
   extractProfileSkills,
 } = require("../controllers/profileController");
 
-router.get("/", protect, getMyProfile);
-router.patch("/", protect, updateMyProfile);
-router.patch("/change-password", protect, changeMyPassword);
-router.post("/extract-skills", protect, authorize("jobSeeker"), extractProfileSkills);
+router.get("/", protect, asyncHandler(getMyProfile));
+router.patch("/", protect, asyncHandler(updateMyProfile));
+router.patch("/change-password", protect, asyncHandler(changeMyPassword));
+router.post("/extract-skills", protect, authorize("jobSeeker"), asyncHandler(extractProfileSkills));
 
 module.exports = router;

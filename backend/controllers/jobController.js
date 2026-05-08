@@ -34,7 +34,7 @@ const classifyCategory = async (jobDescription) => {
   try {
     const result = await hf.zeroShotClassification({
       model: "facebook/bart-large-mnli",
-      inputs: [jobDescription],
+      inputs: jobDescription,
       parameters: {
         candidate_labels: [
           "Frontend",
@@ -46,7 +46,20 @@ const classifyCategory = async (jobDescription) => {
         ],
       },
     });
-    return result?.[0]?.labels?.[0] || "Other";
+
+    if (Array.isArray(result) && result.length > 0) {
+      if (typeof result[0]?.label === "string") return result[0].label;
+      if (Array.isArray(result[0]?.labels) && result[0].labels.length > 0) {
+        return result[0].labels[0];
+      }
+    }
+
+    if (typeof result?.label === "string") return result.label;
+    if (Array.isArray(result?.labels) && result.labels.length > 0) {
+      return result.labels[0];
+    }
+
+    return "Other";
   } catch (e) {
     return "Other";
   }

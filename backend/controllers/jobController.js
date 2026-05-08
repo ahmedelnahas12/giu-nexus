@@ -4,6 +4,8 @@ const User = require("../models/User");
 const hf = require("../services/hfService");
 const { applyToJob } = require("./applicationController");
 
+const allowedJobTypes = ["full-time", "part-time", "internship"];
+
 const ensureApprovedRecruiter = (user, res) => {
   if (user.role === "recruiter" && user.status !== "approved") {
     res.status(403).json({
@@ -14,6 +16,55 @@ const ensureApprovedRecruiter = (user, res) => {
     return false;
   }
   return true;
+};
+
+const normalizeJobType = (value) => {
+  if (!value) return value;
+  const normalized = String(value).trim().toLowerCase();
+  if (normalized === "full time" || normalized === "fulltime") return "full-time";
+  if (normalized === "part time" || normalized === "parttime") return "part-time";
+  return normalized;
+};
+
+const mapJobInput = (body) => ({
+  title: body.title,
+  company: body.company ?? body.companyName,
+  description: body.description ?? body.jobDescription,
+  requirements: body.requirements,
+  location: body.location,
+  type: normalizeJobType(body.type ?? body.jobType),
+  salary: body.salary,
+  totalSlots: body.totalSlots,
+  status: body.status,
+});
+
+const toPublicJob = (jobDoc) => {
+  const job = jobDoc && jobDoc.toObject ? jobDoc.toObject() : jobDoc;
+  const recruiter = job.recruiter;
+  const createdBy =
+    recruiter && typeof recruiter === "object" && recruiter.name
+      ? { _id: recruiter._id, name: recruiter.name, email: recruiter.email }
+      : recruiter;
+
+  const out = {
+    _id: job._id,
+    title: job.title,
+    company: job.companyName,
+    description: job.jobDescription,
+    requirements: job.requirements || [],
+    location: job.location,
+    type: job.jobType,
+    salary: job.salary,
+    category: job.category,
+    totalSlots: job.totalSlots,
+    status: job.status,
+    createdBy,
+    createdAt: job.createdAt,
+    updatedAt: job.updatedAt,
+  };
+
+  if (typeof job.score === "number") out.score = job.score;
+  return out;
 };
 
 const cosineSimilarity = (vecA, vecB) => {
@@ -48,15 +99,31 @@ const classifyCategory = async (jobDescription) => {
 exports.createJob = async (req, res) => {
   if (!ensureApprovedRecruiter(req.user, res)) return;
 
-  const category = await classifyCategory(req.body.jobDescription || "");
+  const payload = mapJobInput(req.body);
+  if (!payload.type || !allowedJobTypes.includes(payload.type)) {
+    return res.status(400).json({
+      success: false,
+      message: "type must be one of: full-time, part-time, internship",
+    });
+  }
+
+  const category = await classifyCategory(payload.description || "");
   const job = await JobPost.create({
-    ...req.body,
+    title: payload.title,
+    companyName: payload.company,
+    jobDescription: payload.description,
+    requirements: payload.requirements,
+    location: payload.location,
+    jobType: payload.type,
+    salary: payload.salary,
+    totalSlots: payload.totalSlots,
+    status: payload.status,
     category,
     recruiter: req.user._id,
   });
   res.status(201).json({
     success: true,
-    job,
+    job: toPublicJob(job),
   });
 };
 
@@ -78,7 +145,7 @@ exports.getJobs = async (req, res) => {
     ];
   }
   if (location) filter.location = { $regex: location, $options: "i" };
-  if (type) filter.jobType = { $regex: type, $options: "i" };
+  if (type) filter.jobType = normalizeJobType(type);
   if (status) filter.status = status;
 
   const [total, jobs] = await Promise.all([
@@ -94,7 +161,7 @@ exports.getJobs = async (req, res) => {
     success: true,
     total,
     page,
-    jobs,
+    jobs: jobs.map(toPublicJob),
   });
 };
 
@@ -111,7 +178,7 @@ exports.getJob = async (req, res) => {
   }
   return res.status(200).json({
     success: true,
-    job,
+    job: toPublicJob(job),
   });
 };
 
@@ -135,11 +202,29 @@ exports.updateJob = async (req, res) => {
   }
 
   const originalDescription = job.jobDescription;
-  Object.assign(job, req.body);
+  const payload = mapJobInput(req.body);
+
+  if (payload.title !== undefined) job.title = payload.title;
+  if (payload.company !== undefined) job.companyName = payload.company;
+  if (payload.description !== undefined) job.jobDescription = payload.description;
+  if (payload.requirements !== undefined) job.requirements = payload.requirements;
+  if (payload.location !== undefined) job.location = payload.location;
+  if (payload.type !== undefined) {
+    if (!allowedJobTypes.includes(payload.type)) {
+      return res.status(400).json({
+        success: false,
+        message: "type must be one of: full-time, part-time, internship",
+      });
+    }
+    job.jobType = payload.type;
+  }
+  if (payload.salary !== undefined) job.salary = payload.salary;
+  if (payload.totalSlots !== undefined) job.totalSlots = payload.totalSlots;
+  if (payload.status !== undefined) job.status = payload.status;
 
   if (
-    req.body.jobDescription !== undefined &&
-    req.body.jobDescription !== originalDescription
+    payload.description !== undefined &&
+    payload.description !== originalDescription
   ) {
     job.category = await classifyCategory(job.jobDescription);
   }
@@ -147,7 +232,7 @@ exports.updateJob = async (req, res) => {
 
   return res.status(200).json({
     success: true,
-    job,
+    job: toPublicJob(job),
   });
 };
 
@@ -256,7 +341,7 @@ exports.getSavedJobs = async (req, res) => {
   const user = await User.findById(req.user._id).populate("savedJobs");
   return res.status(200).json({
     success: true,
-    jobs: user.savedJobs || [],
+    jobs: (user.savedJobs || []).map(toPublicJob),
   });
 };
 
@@ -265,11 +350,13 @@ exports.getMyJobs = async (req, res) => {
 
   const jobs = await JobPost.find({ recruiter: req.user._id })
     .sort({ createdAt: -1 })
-    .select("title status jobType createdAt companyName location category");
+    .select(
+      "title status jobType createdAt companyName location category recruiter requirements salary totalSlots updatedAt jobDescription"
+    );
 
   return res.status(200).json({
     success: true,
-    jobs,
+    jobs: jobs.map(toPublicJob),
   });
 };
 
@@ -279,14 +366,12 @@ exports.getRecommendedJobs = async (req, res) => {
   const studentText = skills.join(", ");
 
   const jobs = await JobPost.find({ status: "open" }).sort({ createdAt: -1 });
-  const jobTexts = jobs.map((j) =>
-    [j.title, ...(j.requirements || [])].filter(Boolean).join(" ")
-  );
+  const jobTexts = jobs.map((j) => [j.title, ...(j.requirements || [])].filter(Boolean).join(" "));
 
   if (!studentText || jobTexts.length === 0) {
     return res.status(200).json({
       success: true,
-      jobs: jobs.map((j) => ({ ...j.toObject(), score: 0 })),
+      jobs: jobs.map((j) => ({ ...toPublicJob(j), score: 0 })),
     });
   }
 
@@ -298,7 +383,7 @@ exports.getRecommendedJobs = async (req, res) => {
 
     const studentVec = embeddings[0];
     const scored = jobs.map((job, idx) => ({
-      ...job.toObject(),
+      ...toPublicJob(job),
       score: cosineSimilarity(studentVec, embeddings[idx + 1]),
     }));
 
@@ -311,7 +396,7 @@ exports.getRecommendedJobs = async (req, res) => {
     // graceful failure: return jobs without scores
     return res.status(200).json({
       success: true,
-      jobs,
+      jobs: jobs.map((j) => ({ ...toPublicJob(j), score: 0 })),
     });
   }
 };

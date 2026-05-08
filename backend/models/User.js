@@ -51,6 +51,12 @@ const userSchema = new mongoose.Schema(
         return this.role === "recruiter" ? "pending" : "approved";
       },
     },
+    resetPasswordToken: {
+      type: String,
+    },
+    resetPasswordExpire: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );

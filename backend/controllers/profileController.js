@@ -60,13 +60,22 @@ exports.extractProfileSkills = async (req, res) => {
     });
   }
 
-  const extracted = await extractSkills(user.bio);
-  user.skills = extracted;
-  await user.save();
+  try {
+    const { extracted, cleanSkills } = await extractSkills(user.bio);
+    user.skills = cleanSkills;
+    await user.save();
 
-  res.status(200).json({
-    success: true,
-    skills: user.skills,
-    extracted,
-  });
+    return res.status(200).json({
+      success: true,
+      skills: user.skills,
+      extracted,
+    });
+  } catch (error) {
+    console.error("Hugging Face skill extraction failed:", error.message);
+    return res.status(200).json({
+      success: true,
+      skills: user.skills,
+      extracted: user.skills,
+    });
+  }
 };

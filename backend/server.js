@@ -1,7 +1,8 @@
 require('dotenv').config(); 
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
+const connectDB = require("./config/db");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -10,9 +11,7 @@ app.use(cors());
 app.use(express.json());
 
 // Database Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.error("MongoDB connection error:", err));
+connectDB();
 
 // Routes
 app.use("/api/v1/auth", require("./routes/authRoutes"));
@@ -26,6 +25,9 @@ app.use("/api/v1/profile", require("./routes/profileRoutes"));
 app.get("/", (req, res) => {
   res.json({ message: "GIU Nexus API running" });
 });
+
+// Error Handling Middleware
+app.use(errorHandler);
 
 // Server Start
 const PORT = process.env.PORT || 5005; // Matches the 5005 you used in Postman

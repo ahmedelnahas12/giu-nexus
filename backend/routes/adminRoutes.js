@@ -1,13 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const adminController = require("../controllers/adminController");
-const authMiddleware = require("../middleware/auth");
+const { protect, adminOnly } = require("../middleware/auth");
+const {
+  getPendingUsers,
+  approveUser,
+  rejectUser,
+  getAdminStats,
+} = require("../controllers/adminController");
 
-const protect = authMiddleware.protect || authMiddleware.auth || authMiddleware;
-const adminOnly = authMiddleware.adminOnly || ((req, res, next) => next());
+// Get all recruiters pending approval
+router.get("/users", protect, adminOnly, getPendingUsers);
 
-router.get("/users", protect, adminOnly, adminController.getPendingUsers);
-router.put("/approve/:id", protect, adminOnly, adminController.approveUser);
-router.put("/reject/:id", protect, adminOnly, adminController.rejectUser);
+// Approve a recruiter
+router.put("/approve/:id", protect, adminOnly, approveUser);
+
+// Reject/Delete a recruiter
+router.put("/reject/:id", protect, adminOnly, rejectUser);
+
+// NEW: Get dashboard statistics (total users, jobs, etc.)
+router.get("/stats", protect, adminOnly, getAdminStats);
 
 module.exports = router;

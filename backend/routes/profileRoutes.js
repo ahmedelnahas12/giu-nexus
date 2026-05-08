@@ -1,16 +1,31 @@
 const express = require('express');
 const router = express.Router();
-const profileController = require('../controllers/profileController');
-const middleware = require('../middleware/auth'); 
+const { protect } = require('../middleware/auth');
+const {
+  getProfile,
+  updateProfile,
+  changePassword,
+  extractProfileSkills,
+  getMyProfile,       // Aliases from the controller
+  updateMyProfile,
+  changeMyPassword
+} = require('../controllers/profileController');
 
-const auth = typeof middleware === 'function' ? middleware : (middleware.protect || middleware.auth);
+// --- Profile Retrieval ---
+// Supports both your teammate's path (/) and your path (/get)
+router.get("/", protect, getProfile);
+router.get("/get", protect, getProfile);
 
-console.log("✅ Router loading...");
-console.log("Auth check (Should be function):", typeof auth);
+// --- Profile Updates ---
+// Supports both your teammate's path (/) and your path (/update)
+router.patch("/", protect, updateProfile);
+router.patch("/update", protect, updateProfile);
 
-router.get("/get", auth, profileController.getProfile);
-router.patch("/update", auth, profileController.updateProfile);
-router.post("/extract-skills", auth, profileController.updateProfileWithAI);
-router.patch("/change-password", auth, profileController.changePassword);
+// --- Security ---
+router.patch("/change-password", protect, changePassword);
+
+// --- AI Features ---
+// We use 'protect' here so both Students and Recruiters can extract skills from their bio
+router.post("/extract-skills", protect, extractProfileSkills);
 
 module.exports = router;

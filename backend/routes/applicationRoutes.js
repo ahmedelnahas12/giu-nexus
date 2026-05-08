@@ -1,11 +1,13 @@
 const router = require("express").Router();
-const { protect } = require("../middleware/auth");
+const { protect, authorize } = require("../middleware/auth");
 const {
-  apply,
   getMyApplications,
+  updateApplicationStatus,
+  getAllApplications,
 } = require("../controllers/applicationController");
 
-router.post("/", protect, apply);
-router.get("/me", protect, getMyApplications);
+router.get("/my", protect, authorize("jobSeeker"), getMyApplications);
+router.patch("/:id/status", protect, authorize("recruiter"), updateApplicationStatus);
+router.get("/", protect, authorize("admin"), getAllApplications);
 
 module.exports = router;

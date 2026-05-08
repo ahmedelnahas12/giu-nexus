@@ -127,7 +127,8 @@ exports.forgotPassword = async (req, res) => {
 
     res.status(200).json({ success: true, message: "Password reset email sent" });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    // Do not leak account/mail status. Keep response generic.
+    res.status(200).json({ success: true, message: "Password reset email sent" });
   }
 };
 

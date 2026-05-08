@@ -17,10 +17,17 @@ const ensureApprovedRecruiter = (user, res) => {
 };
 
 const cosineSimilarity = (vecA, vecB) => {
+  if (!Array.isArray(vecA) || !Array.isArray(vecB)) return 0;
+  if (vecA.length === 0 || vecB.length === 0 || vecA.length !== vecB.length) return 0;
+
   const dot = vecA.reduce((sum, a, i) => sum + a * vecB[i], 0);
   const magA = Math.sqrt(vecA.reduce((sum, a) => sum + a * a, 0));
   const magB = Math.sqrt(vecB.reduce((sum, b) => sum + b * b, 0));
-  return dot / (magA * magB);
+  const denom = magA * magB;
+  if (!Number.isFinite(denom) || denom === 0) return 0;
+
+  const score = dot / denom;
+  return Number.isFinite(score) ? score : 0;
 };
 
 const classifyCategory = async (jobDescription) => {
@@ -296,7 +303,21 @@ exports.getRecommendedJobs = async (req, res) => {
       inputs: [studentText, ...jobTexts],
     });
 
+    if (!Array.isArray(embeddings) || embeddings.length !== jobTexts.length + 1) {
+      return res.status(200).json({
+        success: true,
+        jobs: jobs.map((j) => ({ ...j.toObject(), score: 0 })),
+      });
+    }
+
     const studentVec = embeddings[0];
+    if (!Array.isArray(studentVec) || studentVec.length === 0) {
+      return res.status(200).json({
+        success: true,
+        jobs: jobs.map((j) => ({ ...j.toObject(), score: 0 })),
+      });
+    }
+
     const scored = jobs.map((job, idx) => ({
       ...job.toObject(),
       score: cosineSimilarity(studentVec, embeddings[idx + 1]),

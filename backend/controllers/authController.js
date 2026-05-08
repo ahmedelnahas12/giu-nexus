@@ -4,145 +4,160 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { sendEmail } = require("../services/emailService");
 
+// Helper for cleaner error handling (from teammate)
 const httpError = (message, statusCode) => {
   const err = new Error(message);
   err.statusCode = statusCode;
   return err;
 };
 
-// Helper to generate JWT token
-const generateToken = (user) =>
-  jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || "7d",
-  });
+// Helper to generate JWT token (Supports both _id and id for team compatibility)
+const generateToken = (user) => {
+  return jwt.sign(
+    { id: user._id, _id: user._id, role: user.role }, 
+    process.env.JWT_SECRET, 
+    { expiresIn: process.env.JWT_EXPIRE || "7d" }
+  );
+};
 
-// POST /api/v1/auth/register
+// --- REGISTER ---
 exports.register = async (req, res) => {
-  const { name, email, password, role } = req.body;
+  try {
+    const { name, email, password, role } = req.body;
 
-  if (!name || !email || !password || !role) {
-    throw httpError("name, email, password and role are required", 400);
+    if (!name || !email || !password || !role) {
+      return res.status(400).json({ success: false, message: "Name, email, password, and role are required" });
+    }
+
+    const existing = await User.findOne({ email });
+    if (existing) {
+      return res.status(400).json({ success: false, message: "Email already in use" });
+    }
+
+    if (!["jobSeeker", "recruiter"].includes(role)) {
+      return res.status(400).json({ success: false, message: "Role must be jobSeeker or recruiter" });
+    }
+
+    // Pass plain password; User model pre-save hook handles hashing
+    const user = await User.create({
+      name,
+      email,
+      password,
+      role,
+      status: role === "recruiter" ? "pending" : "approved",
+    });
+
+    const token = generateToken(user);
+
+    res.status(201).json({
+      success: true,
+      token,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+      },
+    });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ success: false, message: err.message });
   }
-
-  const existing = await User.findOne({ email });
-  if (existing) {
-    throw httpError("Email already in use", 400);
-  }
-
-  if (!["jobSeeker", "recruiter"].includes(role)) {
-    throw httpError("role must be jobSeeker or recruiter", 400);
-  }
-
-  // Keep plain password so User pre-save hook hashes once.
-  const user = await User.create({
-    name,
-    email,
-    password,
-    role,
-    status: role === "recruiter" ? "pending" : "approved",
-  });
-
-  const token = generateToken(user);
-
-  res.status(201).json({
-    success: true,
-    token,
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-    },
-  });
 };
 
-// POST /api/v1/auth/login
+// --- LOGIN ---
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  const user = await User.findOne({ email }).select("+password");
-  if (!user) {
-    throw httpError("Invalid email or password", 401);
+    const user = await User.findOne({ email }).select("+password");
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
+    }
+
+    const isMatch = await user.matchPassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
+    }
+
+    const token = generateToken(user);
+
+    res.status(200).json({
+      success: true,
+      token,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+        profilePicture: user.profilePicture,
+        skills: user.skills,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
-
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) {
-    throw httpError("Invalid email or password", 401);
-  }
-
-  const token = generateToken(user);
-
-  res.status(200).json({
-    success: true,
-    token,
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      status: user.status,
-      profilePicture: user.profilePicture,
-      skills: user.skills,
-    },
-  });
 };
 
-// POST /api/v1/auth/logout
-exports.logout = async (req, res) => {
-  res.status(200).json({ success: true, message: "Logged out successfully" });
-};
-
-// POST /api/v1/auth/forgot-password
+// --- FORGOT PASSWORD ---
 exports.forgotPassword = async (req, res) => {
-  const user = await User.findOne({ email: req.body.email });
+  try {
+    const user = await User.findOne({ email: req.body.email });
 
-  if (user) {
-    const resetToken = crypto.randomBytes(20).toString("hex");
-    user.resetPasswordToken = crypto.createHash("sha256").update(resetToken).digest("hex");
-    user.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
+    if (user) {
+      const resetToken = crypto.randomBytes(20).toString("hex");
+      user.resetPasswordToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+      user.resetPasswordExpire = Date.now() + 10 * 60 * 1000; 
+      await user.save();
+
+      const resetUrl = `http://localhost:5005/api/v1/auth/reset-password/${resetToken}`;
+      
+      await sendEmail({
+        to: user.email,
+        subject: "Password Reset Request",
+        text: `Reset your password here: ${resetUrl}`,
+      }).catch(() => console.log("Email failed to send, check service config."));
+    }
+
+    // Always send 200 for security reasons
+    res.status(200).json({ success: true, message: "If account exists, reset email sent" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// --- RESET PASSWORD ---
+exports.resetPassword = async (req, res) => {
+  try {
+    const hashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: Date.now() },
+    }).select("+password");
+
+    if (!user) {
+      return res.status(400).json({ success: false, message: "Token is invalid or has expired" });
+    }
+
+    if (!req.body.password || req.body.password.length < 6) {
+      return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
+    }
+
+    user.password = req.body.password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
     await user.save();
 
-    const resetUrl = `http://localhost:5005/api/v1/auth/reset-password/${resetToken}`;
-    // Keep this endpoint enumeration-safe.
-    await sendEmail({
-      to: user.email,
-      subject: "Password Reset",
-      text: `Reset your password here: ${resetUrl}`,
-    }).catch(() => null);
+    const token = generateToken(user);
+    res.status(200).json({ success: true, token });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
-
-  res.status(200).json({ success: true, message: "Password reset email sent" });
 };
 
-// PATCH /api/v1/auth/reset-password/:token
-exports.resetPassword = async (req, res) => {
-  const hashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
-
-  const user = await User.findOne({
-    resetPasswordToken: hashedToken,
-    resetPasswordExpire: { $gt: Date.now() },
-  }).select("+password");
-
-  if (!user) {
-    throw httpError("Token is invalid or has expired", 400);
-  }
-
-  if (!req.body.password || req.body.password.length < 6) {
-    throw httpError("password is required and must be at least 6 characters", 400);
-  }
-
-  // Keep plain password so User pre-save hook hashes once.
-  user.password = req.body.password;
-  user.resetPasswordToken = undefined;
-  user.resetPasswordExpire = undefined;
-  await user.save();
-
-  const token = generateToken(user);
-
-  res.status(200).json({
-    success: true,
-    token,
-    user: { _id: user._id, name: user.name, role: user.role },
-  });
+// --- LOGOUT ---
+exports.logout = async (req, res) => {
+  res.status(200).json({ success: true, message: "Logged out successfully" });
 };

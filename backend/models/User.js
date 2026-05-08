@@ -39,6 +39,20 @@ const userSchema = new mongoose.Schema(
         ref: "JobPost",
       },
     ],
+    experience: [
+      {
+        title: { type: String },
+        company: { type: String },
+        duration: { type: String },
+      },
+    ],
+    education: [
+      {
+        institution: { type: String },
+        degree: { type: String },
+        year: { type: String },
+      },
+    ],
     role: {
       type: String,
       enum: ["jobSeeker", "recruiter", "admin"],
@@ -61,12 +75,14 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Hash password before saving
 userSchema.pre("save", async function preSave(next) {
   if (!this.isModified("password")) return next();
   this.password = await bcrypt.hash(this.password, 10);
   return next();
 });
 
+// Compare entered password with hashed password
 userSchema.methods.matchPassword = async function matchPassword(enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };

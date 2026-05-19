@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/axios";
+import api from '../services/api';
 
 export default function MyApplications() {
   const [applications, setApplications] = useState([]);

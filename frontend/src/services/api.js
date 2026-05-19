@@ -2,7 +2,7 @@ import axios from "axios";
 
 // 1. Create your centralized axios instance
 const api = axios.create({
-  baseURL: "http://localhost:5000/api", // Keeping your base API route path
+  baseURL: "http://localhost:5005/api/v1", // Keeping your base API route path
   headers: {
     "Content-Type": "application/json",
   },

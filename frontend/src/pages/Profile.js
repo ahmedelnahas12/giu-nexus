@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import api from "../api/axios";
+import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
 
 export default function Profile() {

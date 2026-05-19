@@ -3,7 +3,6 @@ const User = require("../models/User");
 const { extractSkills } = require("../utils/hfService");
 const hf = require("../services/hfService");
 
-// --- TEAM HELPERS (Merged) ---
 const normalizeJobType = (value) => {
   if (!value) return value;
   const normalized = String(value).trim().toLowerCase();
@@ -56,7 +55,6 @@ const ensureApprovedRecruiter = (user, res) => {
   return true;
 };
 
-// --- CONTROLLERS ---
 
 exports.createJob = async (req, res) => {
   try {
@@ -148,7 +146,7 @@ exports.getRecommendedJobs = async (req, res) => {
   }
 };
 
-// ... (Rest of the functions: getMyJobs, getSavedJobs, toggleSaveJob, applyToJob, getJobApplicants remain the same as previous stable version)
+
 exports.getMyJobs = async (req, res) => {
   try {
     const jobs = await JobPost.find({ recruiter: req.user._id });

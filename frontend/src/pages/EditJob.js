@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import api from "../api/axios";
+import api from '../services/api';
 
 const JOB_TYPES = ["internship", "part-time", "full-time"];
 

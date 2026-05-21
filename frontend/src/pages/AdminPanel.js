@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from '../services/api';
+import CategoryBadge from "../components/CategoryBadge";
 
 export default function AdminPanel() {
   const [tab, setTab] = useState("recruiters");
@@ -132,7 +133,7 @@ export default function AdminPanel() {
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <p style={{ fontWeight: 600 }}>{job.title}</p>
                       <span className={`badge badge-${job.status}`}>{job.status}</span>
-                      <span className="badge badge-category">{job.category}</span>
+                      <CategoryBadge category={job.category} />
                     </div>
                     <p style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>
                       {job.company} &middot; {job.location}

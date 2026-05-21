@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from '../services/api';
+import SkillChip from "../components/SkillChip";
 
 export default function ApplicantsPage() {
   const { jobId } = useParams();
@@ -81,9 +82,7 @@ export default function ApplicantsPage() {
                 {app.user?.extractedSkills?.length > 0 && (
                   <div style={{ marginTop: 8 }}>
                     {app.user.extractedSkills.slice(0, 6).map((skill) => (
-                      <span key={skill} className="chip">
-                        {skill}
-                      </span>
+                      <SkillChip key={skill} skill={skill} />
                     ))}
                   </div>
                 )}

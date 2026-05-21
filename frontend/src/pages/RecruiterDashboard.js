@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
+import SkillChip from "../components/SkillChip";
+import CategoryBadge from "../components/CategoryBadge";
 
 function ApplicantPanel({ jobId }) {
   const [applicants, setApplicants] = useState([]);
@@ -48,9 +50,7 @@ function ApplicantPanel({ jobId }) {
             {app.user?.extractedSkills?.length > 0 && (
               <div style={{ marginTop: 6 }}>
                 {app.user.extractedSkills.slice(0, 6).map((s) => (
-                  <span key={s} className="chip">
-                    {s}
-                  </span>
+                  <SkillChip key={s} skill={s} />
                 ))}
               </div>
             )}
@@ -168,7 +168,7 @@ export default function RecruiterDashboard() {
                 <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <h3 style={{ fontSize: 16, fontWeight: 600 }}>{job.title}</h3>
                   <span className={`badge badge-${job.status}`}>{job.status}</span>
-                  <span className="badge badge-category">{job.category}</span>
+                  <CategoryBadge category={job.category} />
                 </div>
                 <p style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>
                   {job.company} &middot; {job.location} &middot; {job.type}

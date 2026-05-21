@@ -9,8 +9,8 @@ function ApplicantPanel({ jobId }) {
 
   useEffect(() => {
     api
-      .get(`/applications/jobs/${jobId}/applicants`)
-      .then(({ data }) => setApplicants(data))
+      .get(`/jobs/${jobId}/applicants`)
+      .then(({ data }) => setApplicants(data.applicants || []))
       .finally(() => setLoading(false));
   }, [jobId]);
 
@@ -103,7 +103,7 @@ export default function RecruiterDashboard() {
 
   useEffect(() => {
     api
-      .get("/jobs/my")
+      .get("/jobs/my-jobs")
       .then(({ data }) => setJobs(data))
       .finally(() => setLoading(false));
   }, []);

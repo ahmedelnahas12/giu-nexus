@@ -10,6 +10,7 @@ import MyApplications from "./pages/MyApplications";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import PostJob from "./pages/PostJob";
 import EditJob from "./pages/EditJob";
+import ApplicantsPage from "./pages/ApplicantsPage";
 import AdminPanel from "./pages/AdminPanel";
 
 export default function App() {
@@ -32,8 +33,12 @@ export default function App() {
 
         <Route element={<PrivateRoute roles={["recruiter"]} />}>
           <Route path="/recruiter" element={<RecruiterDashboard />} />
+          <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
           <Route path="/post-job" element={<PostJob />} />
+          <Route path="/recruiter/jobs/create" element={<PostJob />} />
           <Route path="/edit-job/:id" element={<EditJob />} />
+          <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
+          <Route path="/recruiter/applicants/:jobId" element={<ApplicantsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["admin"]} />}>

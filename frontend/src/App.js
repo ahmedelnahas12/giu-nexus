@@ -12,6 +12,11 @@ import PostJob from "./pages/PostJob";
 import EditJob from "./pages/EditJob";
 import ApplicantsPage from "./pages/ApplicantsPage";
 import AdminPanel from "./pages/AdminPanel";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import JobListPage from "./pages/JobListPage";
+import RecommendedJobsPage from "./pages/RecommendedJobsPage";
+import SavedJobsPage from "./pages/SavedJobsPage";
 
 export default function App() {
   return (
@@ -20,6 +25,9 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/jobs" element={<JobListPage />} />
 
         <Route element={<PrivateRoute />}>
         <Route path="/" element={<HomePage />} />
@@ -29,6 +37,8 @@ export default function App() {
 
         <Route element={<PrivateRoute roles={["jobSeeker"]} />}>
           <Route path="/my-applications" element={<MyApplications />} />
+          <Route path="/jobs/recommended" element={<RecommendedJobsPage />} />
+          <Route path="/jobs/saved" element={<SavedJobsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["recruiter"]} />}>

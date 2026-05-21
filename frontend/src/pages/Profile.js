@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
+import SkillChip from "../components/SkillChip";
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
@@ -142,9 +143,7 @@ export default function Profile() {
               </p>
               <div>
                 {profile.extractedSkills.map((skill) => (
-                  <span key={skill} className="chip">
-                    {skill}
-                  </span>
+                  <SkillChip key={skill} skill={skill} />
                 ))}
               </div>
             </div>

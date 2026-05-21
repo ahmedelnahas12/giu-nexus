@@ -223,6 +223,7 @@ export default function PostJob() {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

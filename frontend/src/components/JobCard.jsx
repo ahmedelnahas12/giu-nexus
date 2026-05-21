@@ -1,16 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api'; // Using our newly configured services/api instance
-
-// 1. Strict AI Category Color Mapping defined in the project description guidelines
-const CATEGORY_COLORS = {
-  'frontend': { bg: '#E2F0D9', text: '#385723' },         // Green
-  'backend': { bg: '#DDEBF7', text: '#1F4E78' },          // Blue
-  'ai/ml': { bg: '#E1D5E7', text: '#6C5B7B' },            // Purple
-  'devops': { bg: '#E6F4F1', text: '#008080' },           // Teal
-  'data engineering': { bg: '#FCE4D6', text: '#C65911' }, // Orange
-  'other': { bg: '#F2F2F2', text: '#595959' }             // Grey
-};
+import CategoryBadge from './CategoryBadge';
 
 const JobCard = ({ job, isInitiallySaved }) => {
   const navigate = useNavigate();
@@ -19,9 +10,6 @@ const JobCard = ({ job, isInitiallySaved }) => {
   const [isSaved, setIsSaved] = useState(isInitiallySaved || false);
   const [loadingSave, setLoadingSave] = useState(false);
 
-  // Safely parse background tags
-  const categoryKey = job?.category?.toLowerCase() || 'other';
-  const categoryStyle = CATEGORY_COLORS[categoryKey] || CATEGORY_COLORS['other'];
   const isJobOpen = job?.status?.toLowerCase() === 'open';
 
   // Bookmark Toggle Function Handler
@@ -66,22 +54,9 @@ const JobCard = ({ job, isInitiallySaved }) => {
       }}
       className="job-card"
     >
-      {/* AI Category Badge Requirement with matching color map values */}
-      <span
-        style={{
-          display: 'inline-block',
-          padding: '0.2rem 0.6rem',
-          fontSize: '0.75rem',
-          fontWeight: 'bold',
-          borderRadius: '4px',
-          backgroundColor: categoryStyle.bg,
-          color: categoryStyle.text,
-          marginBottom: '1rem',
-          textTransform: 'uppercase'
-        }}
-      >
-        {job?.category || 'Other'}
-      </span>
+      <div style={{ marginBottom: '1rem' }}>
+        <CategoryBadge category={job?.category} />
+      </div>
 
       {/* Main Card Content Layout */}
       <h3 style={{ margin: '0 0 0.5rem 0', color: '#333' }}>{job?.title}</h3>

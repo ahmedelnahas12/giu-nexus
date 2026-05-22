@@ -19,7 +19,7 @@ import JobListPage from "./pages/JobListPage";
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
 import SavedJobsPage from "./pages/SavedJobsPage";
 import EditProfilePage from "./pages/EditProfilePage";
-
+import CreateJobPage from "./pages/CreateJobPage";
 export default function App() {
   return (
     <BrowserRouter>
@@ -51,8 +51,8 @@ export default function App() {
         <Route element={<PrivateRoute roles={["recruiter"]} />}>
           <Route path="/recruiter" element={<RecruiterDashboard />} />
           <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
-          <Route path="/post-job" element={<PostJob />} />
-          <Route path="/recruiter/jobs/create" element={<PostJob />} />
+          <Route path="/post-job" element={<CreateJobPage />} /> {/* Standardized */}
+          <Route path="/recruiter/jobs/create" element={<CreateJobPage />} /> {/* Standardized */}
           <Route path="/edit-job/:id" element={<EditJob />} />
           <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
           <Route path="/recruiter/applicants/:jobId" element={<ApplicantsPage />} />

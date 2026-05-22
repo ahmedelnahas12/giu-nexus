@@ -40,7 +40,7 @@ export default function Navbar() {
             {user.status === "approved" && (
               <>
                 <Link to="/recruiter">Dashboard</Link>
-                <Link to="/post-job">Post Job</Link>
+                <Link to="/recruiter/jobs/create">Post Job</Link>
               </>
             )}
             <Link to="/profile">Profile</Link>

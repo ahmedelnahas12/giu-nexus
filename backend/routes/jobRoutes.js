@@ -15,6 +15,7 @@ const {
   getJobApplicants,
   toggleSaveJob,
   getSavedJobs,
+  generateCoverLetterSuggestion,
 } = require("../controllers/jobController");
 
 // Public Routes
@@ -33,6 +34,7 @@ router.get("/:jobId/applicants", protect, authorize("recruiter"), asyncHandler(g
 router.get("/:id", asyncHandler(getJob));
 router.post("/:id/save", protect, authorize("jobSeeker"), asyncHandler(toggleSaveJob));
 router.post("/:jobId/apply", protect, authorize("jobSeeker"), asyncHandler(applyToJob));
+router.post("/:id/cover-letter-suggestion", protect, authorize("jobSeeker"), asyncHandler(generateCoverLetterSuggestion));
 router.patch("/:id", protect, authorize("recruiter"), asyncHandler(updateJob));
 router.delete("/:id", protect, authorize("recruiter", "admin"), asyncHandler(deleteJob));
 

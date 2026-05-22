@@ -1,16 +1,22 @@
 import { useState, useEffect } from "react";
-import api from '../services/api';
+import api from "../services/api";
 import CategoryBadge from "../components/CategoryBadge";
 
-export default function AdminPanel() {
-  const [tab, setTab] = useState("recruiters");
+export default function AdminPanel({ defaultTab = "recruiters" }) {
+  const [tab, setTab] = useState(defaultTab);
   const [recruiters, setRecruiters] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // Sync tab when the route changes (e.g. /admin/jobs vs /admin/recruiters)
+  useEffect(() => {
+    setTab(defaultTab);
+  }, [defaultTab]);
+
   useEffect(() => {
     loadTab();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   const loadTab = async () => {
@@ -122,7 +128,9 @@ export default function AdminPanel() {
       {!loading && tab === "jobs" && (
         <>
           {jobs.length === 0 ? (
-            <div className="card" style={{ color: "#64748b" }}>No job listings found.</div>
+            <div className="card" style={{ color: "#64748b" }}>
+              No job listings found.
+            </div>
           ) : (
             jobs.map((job) => (
               <div key={job._id} className="card">
@@ -136,9 +144,18 @@ export default function AdminPanel() {
                   }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        flexWrap: "wrap",
+                      }}
+                    >
                       <p style={{ fontWeight: 600 }}>{job.title}</p>
-                      <span className={`badge badge-${job.status}`}>{job.status}</span>
+                      <span className={`badge badge-${job.status}`}>
+                        {job.status}
+                      </span>
                       <CategoryBadge category={job.category} />
                     </div>
                     <p style={{ fontSize: 13, color: "#64748b", marginTop: 2 }}>

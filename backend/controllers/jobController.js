@@ -329,3 +329,63 @@ exports.deleteJob = async (req, res) => {
     });
   }
 };
+
+exports.generateCoverLetterSuggestion = async (req, res) => {
+  const job = await JobPost.findById(req.params.id).lean();
+  if (!job) {
+    return res.status(404).json({ success: false, message: "Job not found." });
+  }
+
+  const user = await User.findById(req.user.id).lean();
+  const bio = user?.bio?.trim();
+  const jobDescription = job.jobDescription || job.description || "";
+  const jobTitle = job.title || "this position";
+  const company = job.companyName || job.company || "the company";
+
+  // Build a prompt that guides the model
+  const prompt = bio
+    ? `Write a professional cover letter for a ${jobTitle} position at ${company}.\n\nApplicant background: ${bio}\n\nJob description: ${jobDescription.slice(0, 800)}\n\nCover letter:`
+    : `Write a professional cover letter for a ${jobTitle} position at ${company}.\n\nJob description: ${jobDescription.slice(0, 800)}\n\nCover letter:`;
+
+  const HF_TOKEN =
+    process.env.HF_TOKEN || process.env.HUGGINGFACE_API_KEY;
+
+  try {
+    const response = await axios({
+      method: "post",
+      url: "https://router.huggingface.co/hf-inference/models/google/flan-t5-large",
+      data: {
+        inputs: prompt,
+        parameters: {
+          max_new_tokens: 400,
+          temperature: 0.8,
+          do_sample: true,
+        },
+      },
+      headers: {
+        Authorization: `Bearer ${HF_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      timeout: 30000,
+    });
+
+    const raw = response.data;
+    // HF returns an array like [{ generated_text: "..." }]
+    const text = Array.isArray(raw)
+      ? raw[0]?.generated_text || raw[0]?.text || ""
+      : raw?.generated_text || raw?.text || JSON.stringify(raw);
+
+    return res.json({ success: true, coverLetter: text.trim() });
+  } catch (err) {
+    console.error(
+      "Cover letter HF error:",
+      err.response?.data || err.message
+    );
+    return res
+      .status(502)
+      .json({
+        success: false,
+        message: "AI service unavailable. Please try again or write manually.",
+      });
+  }
+};

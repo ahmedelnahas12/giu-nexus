@@ -19,6 +19,9 @@ import JobListPage from "./pages/JobListPage";
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
 import SavedJobsPage from "./pages/SavedJobsPage";
 import EditProfilePage from "./pages/EditProfilePage";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminJobsPage from "./pages/AdminJobsPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
 
 export default function App() {
   return (
@@ -60,6 +63,9 @@ export default function App() {
 
         <Route element={<PrivateRoute roles={["admin"]} />}>
           <Route path="/admin" element={<AdminPanel />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/jobs" element={<AdminJobsPage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
         </Route>
 
         {/* Fallback */}

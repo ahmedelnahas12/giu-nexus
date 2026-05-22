@@ -13,19 +13,24 @@ export default function EditJob() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.get(`/jobs/${id}`).then(({ data }) => {
-      setForm({
-        title: data.title,
-        company: data.company,
-        description: data.description,
-        requirements: data.requirements.join(", "),
-        location: data.location,
-        type: data.type,
-        salary: data.salary || "",
-        totalSlots: data.totalSlots,
-        status: data.status,
-      });
-    }).finally(() => setLoading(false));
+    api
+      .get(`/jobs/${id}`)
+      .then(({ data }) => {
+        const job = data.job || data;
+        setForm({
+          title: job.title,
+          company: job.company,
+          description: job.description,
+          requirements: (job.requirements || []).join(", "),
+          location: job.location,
+          type: job.type,
+          salary: job.salary || "",
+          totalSlots: job.totalSlots,
+          status: job.status,
+        });
+      })
+      .catch(() => setError("Failed to load job details."))
+      .finally(() => setLoading(false));
   }, [id]);
 
   const handleChange = (e) =>
@@ -45,8 +50,8 @@ export default function EditJob() {
         salary: form.salary ? Number(form.salary) : null,
         totalSlots: Number(form.totalSlots),
       };
-      await api.put(`/jobs/${id}`, payload);
-      navigate("/recruiter");
+      await api.patch(`/jobs/${id}`, payload);
+      navigate("/recruiter/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to update job.");
     } finally {
@@ -178,7 +183,7 @@ export default function EditJob() {
             <button
               className="btn btn-secondary"
               type="button"
-              onClick={() => navigate("/recruiter")}
+              onClick={() => navigate("/recruiter/dashboard")}
             >
               Cancel
             </button>

@@ -17,27 +17,33 @@ export default function AdminPanel() {
     setLoading(true);
     try {
       if (tab === "recruiters") {
-        const { data } = await api.get("/admin/recruiters/pending");
-        setRecruiters(data);
+        const { data } = await api.get("/users", {
+          params: { role: "recruiter", status: "pending" },
+        });
+        setRecruiters(data.users || []);
       } else if (tab === "jobs") {
-        const { data } = await api.get("/admin/jobs");
-        setJobs(data);
+        const { data } = await api.get("/jobs");
+        setJobs(data.jobs || []);
       } else {
         const { data } = await api.get("/admin/stats");
-        setStats(data);
+        setStats(data.stats || data);
       }
     } catch {}
     setLoading(false);
   };
 
   const handleRecruiterAction = async (id, status) => {
-    await api.put(`/admin/recruiters/${id}/status`, { status });
-    setRecruiters((prev) => prev.filter((r) => r._id !== id));
+    try {
+      await api.patch(`/users/${id}/status`, { status });
+      setRecruiters((prev) => prev.filter((r) => r._id !== id));
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to update recruiter status.");
+    }
   };
 
   const handleDeleteJob = async (id) => {
     if (!window.confirm("Delete this job listing permanently?")) return;
-    await api.delete(`/admin/jobs/${id}`);
+    await api.delete(`/jobs/${id}`);
     setJobs((prev) => prev.filter((j) => j._id !== id));
   };
 
@@ -157,21 +163,39 @@ export default function AdminPanel() {
       )}
 
       {!loading && tab === "stats" && stats && (
-        <div className="grid-3">
-          {[
-            ["Job Seekers", stats.jobSeekers],
-            ["Approved Recruiters", stats.recruiters],
-            ["Pending Recruiters", stats.pendingRecruiters],
-            ["Total Jobs", stats.totalJobs],
-            ["Open Jobs", stats.openJobs],
-            ["Total Applications", stats.applications],
-          ].map(([label, num]) => (
-            <div key={label} className="stat-card">
-              <div className="stat-num">{num}</div>
-              <div className="stat-label">{label}</div>
+        <>
+          <div className="grid-3" style={{ marginBottom: 24 }}>
+            {Object.entries(stats.usersByRole || {}).map(([role, count]) => (
+              <div key={role} className="stat-card">
+                <div className="stat-num">{count}</div>
+                <div className="stat-label">{role} users</div>
+              </div>
+            ))}
+            {Object.entries(stats.jobsByStatus || {}).map(([status, count]) => (
+              <div key={status} className="stat-card">
+                <div className="stat-num">{count}</div>
+                <div className="stat-label">{status} jobs</div>
+              </div>
+            ))}
+            {Object.entries(stats.appsByStatus || {}).map(([status, count]) => (
+              <div key={status} className="stat-card">
+                <div className="stat-num">{count}</div>
+                <div className="stat-label">{status} applications</div>
+              </div>
+            ))}
+          </div>
+          {stats.topJobs?.length > 0 && (
+            <div className="card">
+              <h3 style={{ marginBottom: 12 }}>Top jobs by applications</h3>
+              {stats.topJobs.map((item) => (
+                <p key={item._id} style={{ fontSize: 14, marginBottom: 8 }}>
+                  {item.title} ({item.company}) — {item.applicationCount}{" "}
+                  application{item.applicationCount !== 1 ? "s" : ""}
+                </p>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
     </div>
   );

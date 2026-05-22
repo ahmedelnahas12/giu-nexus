@@ -108,7 +108,7 @@ export default function MyApplications() {
                   {app.job?.title || "Job Position"}
                 </h3>
                 <p style={{ color: "#475569", fontWeight: "500", margin: "0 0 8px 0", fontSize: "15px" }}>
-                  {app.job?.company || "Company Name"}
+                  {app.job?.company || app.job?.companyName || "Company Name"}
                 </p>
                 <div style={{ fontSize: "13px", color: "#64748b", display: "flex", gap: "16px" }}>
                   <span>📍 {app.job?.location || "N/A"}</span>

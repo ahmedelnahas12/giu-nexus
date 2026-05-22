@@ -1,12 +1,11 @@
 import axios from "axios";
 
 const api = axios.create({
-  // Hard-code this instead of using the variable to rule out .env issues
-  baseURL: "http://localhost:5005/api/v1", 
+  // Use CRA dev proxy (package.json → localhost:5005) to avoid CORS issues
+  baseURL: process.env.REACT_APP_API_URL || "/api/v1",
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true,
 });
 
 // 2. Request Interceptor: Attach the token automatically to every request
@@ -31,12 +30,17 @@ api.interceptors.response.use(
   (error) => {
     // Check if the backend returns a 401 Unauthorized error code
     if (error.response && error.response.status === 401) {
-      // Clear out stored credentials from browser storage immediately
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      
-      // Redirect the user back to the login page
-      window.location.href = "/login";
+
+      const publicPaths = ["/", "/login", "/register", "/forgot-password", "/jobs"];
+      const isPublicPath = publicPaths.some((path) =>
+        window.location.pathname.startsWith(path)
+      );
+
+      if (!isPublicPath) {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }

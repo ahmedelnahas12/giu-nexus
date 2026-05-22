@@ -1,6 +1,7 @@
 const JobPost = require("../models/JobPost");
 const User = require("../models/User");
-const { extractSkills } = require("../utils/hfService");
+const Application = require("../models/Application");
+const { classifyJobCategory } = require("../utils/hfService");
 const hf = require("../services/hfService");
 
 const normalizeJobType = (value) => {
@@ -55,22 +56,57 @@ const ensureApprovedRecruiter = (user, res) => {
   return true;
 };
 
+const mapBodyToJobFields = (body) => {
+  let requirements = body.requirements || [];
+  if (typeof requirements === "string") {
+    requirements = requirements
+      .split(",")
+      .map((r) => r.trim())
+      .filter(Boolean);
+  }
+
+  const fields = {
+    title: body.title,
+    companyName: body.companyName || body.company,
+    jobDescription: body.jobDescription || body.description,
+    location: body.location,
+    jobType: normalizeJobType(body.type || body.jobType),
+    requirements,
+    recruiter: body.recruiter,
+  };
+
+  if (body.salary != null && body.salary !== "") {
+    fields.salary = Number(body.salary);
+  }
+  if (body.totalSlots != null) {
+    fields.totalSlots = Number(body.totalSlots);
+  }
+  if (body.status) {
+    fields.status = body.status;
+  }
+
+  return fields;
+};
 
 exports.createJob = async (req, res) => {
   try {
     if (!ensureApprovedRecruiter(req.user, res)) return;
 
-    const aiCategory = await extractSkills(req.body.description || req.body.jobDescription);
+    const fields = mapBodyToJobFields(req.body);
+    const category = await classifyJobCategory(fields.jobDescription);
+
     const job = await JobPost.create({
-      ...req.body,
-      jobType: normalizeJobType(req.body.type || req.body.jobType),
-      category: aiCategory[0] || "General",
+      ...fields,
+      category,
       recruiter: req.user._id,
     });
 
     res.status(201).json({ success: true, job: toPublicJob(job) });
   } catch (err) {
-    res.status(500).json({ success: false, message: "Error creating job" });
+    res.status(500).json({
+      success: false,
+      message: err.message || "Error creating job",
+    });
   }
 };
 
@@ -103,10 +139,15 @@ exports.updateJob = async (req, res) => {
       return res.status(403).json({ success: false, message: "Not authorized" });
     }
 
-    Object.assign(job, req.body);
+    const updates = mapBodyToJobFields(req.body);
+    delete updates.recruiter;
+
+    Object.assign(job, updates);
+
     if (req.body.description || req.body.jobDescription) {
-      const newCategory = await extractSkills(req.body.description || req.body.jobDescription);
-      job.category = newCategory[0] || "General";
+      job.category = await classifyJobCategory(
+        req.body.description || req.body.jobDescription
+      );
     }
 
     await job.save();
@@ -160,8 +201,26 @@ exports.getRecommendedJobs = async (req, res) => {
 exports.getMyJobs = async (req, res) => {
   try {
     const jobs = await JobPost.find({ recruiter: req.user._id });
-    res.status(200).json({ success: true, jobs: jobs.map(toPublicJob) });
-  } catch (err) { res.status(500).json({ success: false }); }
+    const jobIds = jobs.map((j) => j._id);
+
+    const countRows = await Application.aggregate([
+      { $match: { job: { $in: jobIds } } },
+      { $group: { _id: "$job", count: { $sum: 1 } } },
+    ]);
+    const countByJob = countRows.reduce((acc, row) => {
+      acc[String(row._id)] = row.count;
+      return acc;
+    }, {});
+
+    const jobsWithCounts = jobs.map((job) => ({
+      ...toPublicJob(job),
+      applicantCount: countByJob[String(job._id)] || 0,
+    }));
+
+    res.status(200).json({ success: true, jobs: jobsWithCounts });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Error fetching recruiter jobs" });
+  }
 };
 
 exports.getSavedJobs = async (req, res) => {
@@ -184,18 +243,89 @@ exports.toggleSaveJob = async (req, res) => {
 
 exports.applyToJob = async (req, res) => {
   try {
-    const job = await JobPost.findById(req.params.jobId);
-    if (!job) return res.status(404).json({ success: false });
-    if (job.applicants.includes(req.user._id)) return res.status(400).json({ message: "Already applied" });
-    job.applicants.push(req.user._id);
-    await job.save();
-    res.status(200).json({ success: true });
-  } catch (err) { res.status(500).json({ success: false }); }
+    const jobId = req.params.jobId || req.params.id;
+    const { coverLetter } = req.body;
+    const userId = req.user._id;
+
+    const job = await JobPost.findById(jobId);
+    if (!job) {
+      return res.status(404).json({ success: false, message: "Job not found" });
+    }
+    if (job.status !== "open") {
+      return res.status(400).json({ success: false, message: "This job is not accepting applications" });
+    }
+
+    const existing = await Application.findOne({ job: jobId, user: userId });
+    if (existing) {
+      return res.status(400).json({ success: false, message: "You have already applied for this job." });
+    }
+
+    const application = await Application.create({
+      job: jobId,
+      user: userId,
+      coverLetter: coverLetter || "",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Application submitted successfully.",
+      application,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message || "Error submitting application" });
+  }
 };
 
 exports.getJobApplicants = async (req, res) => {
   try {
-    const job = await JobPost.findById(req.params.jobId).populate("applicants", "name email skills");
-    res.status(200).json({ success: true, applicants: job.applicants });
-  } catch (err) { res.status(500).json({ success: false }); }
+    const jobId = req.params.jobId;
+    const job = await JobPost.findById(jobId);
+    if (!job) {
+      return res.status(404).json({ success: false, message: "Job not found" });
+    }
+
+    if (
+      req.user.role === "recruiter" &&
+      String(job.recruiter) !== String(req.user._id)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized to view applicants for this job",
+      });
+    }
+
+    const applicants = await Application.find({ job: jobId })
+      .populate("user", "name email skills")
+      .sort({ appliedAt: -1 });
+
+    res.status(200).json({ success: true, applicants });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message || "Error fetching applicants" });
+  }
+};
+
+exports.deleteJob = async (req, res) => {
+  try {
+    const job = await JobPost.findById(req.params.id);
+    if (!job) {
+      return res.status(404).json({ success: false, message: "Job not found" });
+    }
+
+    if (req.user.role === "recruiter") {
+      if (!ensureApprovedRecruiter(req.user, res)) return;
+      if (String(job.recruiter) !== String(req.user._id)) {
+        return res.status(403).json({ success: false, message: "Not authorized" });
+      }
+    }
+
+    await Application.deleteMany({ job: job._id });
+    await JobPost.findByIdAndDelete(req.params.id);
+
+    res.status(200).json({ success: true, message: "Job deleted successfully" });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message || "Error deleting job",
+    });
+  }
 };

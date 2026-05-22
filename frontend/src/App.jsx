@@ -29,11 +29,11 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/jobs" element={<JobListPage />} />
 
         {/* Protected Routes (General) */}
         <Route element={<PrivateRoute />}>
-          <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/change-password" element={<ChangePasswordPage />} />
           <Route path="/jobs/:id" element={<JobDetail />} />

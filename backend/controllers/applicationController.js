@@ -2,11 +2,13 @@ const Application = require("../models/Application");
 const JobPost = require("../models/JobPost");
 const User = require("../models/User");
 
+const getUserId = (user) => user._id || user.id;
+
 // Apply for a Job (Updated to include coverLetter)
 exports.apply = async (req, res) => {
   try {
     const { jobId, coverLetter } = req.body; // Added coverLetter back
-    const userId = req.user.id;
+    const userId = getUserId(req.user);
 
     const existingApplication = await Application.findOne({ job: jobId, user: userId });
     if (existingApplication) {
@@ -35,7 +37,7 @@ exports.apply = async (req, res) => {
 // NEW/RESTORED: View My Applications (The student needs this for their profile!)
 exports.getMyApplications = async (req, res) => {
   try {
-    const applications = await Application.find({ user: req.user.id })
+    const applications = await Application.find({ user: getUserId(req.user) })
       .populate("job", "title companyName jobType status")
       .sort({ appliedAt: -1 });
 
@@ -80,10 +82,25 @@ exports.updateApplicationStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    const allowed = ["pending", "shortlisted", "rejected"];
 
-    const application = await Application.findById(id);
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: "Invalid application status." });
+    }
+
+    const application = await Application.findById(id).populate({
+      path: "job",
+      select: "recruiter",
+    });
     if (!application) {
       return res.status(404).json({ message: "Application not found." });
+    }
+
+    if (req.user.role === "recruiter") {
+      const job = application.job;
+      if (!job || String(job.recruiter) !== String(getUserId(req.user))) {
+        return res.status(403).json({ message: "Not authorized to update this application." });
+      }
     }
 
     application.status = status;

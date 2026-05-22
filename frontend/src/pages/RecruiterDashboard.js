@@ -18,11 +18,13 @@ function ApplicantPanel({ jobId }) {
 
   const updateStatus = async (appId, status) => {
     try {
-      await api.put(`/applications/${appId}/status`, { status });
+      await api.patch(`/applications/${appId}/status`, { status });
       setApplicants((prev) =>
         prev.map((a) => (a._id === appId ? { ...a, status } : a))
       );
-    } catch {}
+    } catch (err) {
+      console.error("Failed to update application status:", err);
+    }
   };
 
   if (loading)
@@ -47,9 +49,9 @@ function ApplicantPanel({ jobId }) {
           <div style={{ flex: 1 }}>
             <p style={{ fontWeight: 600, fontSize: 14 }}>{app.user?.name}</p>
             <p style={{ fontSize: 13, color: "#64748b" }}>{app.user?.email}</p>
-            {app.user?.extractedSkills?.length > 0 && (
+            {app.user?.skills?.length > 0 && (
               <div style={{ marginTop: 6 }}>
-                {app.user.extractedSkills.slice(0, 6).map((s) => (
+                {app.user.skills.slice(0, 6).map((s) => (
                   <SkillChip key={s} skill={s} />
                 ))}
               </div>
@@ -104,12 +106,12 @@ export default function RecruiterDashboard() {
   useEffect(() => {
     api
       .get("/jobs/my-jobs")
-      .then(({ data }) => setJobs(data))
+      .then(({ data }) => setJobs(data.jobs || []))
       .finally(() => setLoading(false));
   }, []);
 
   const toggleClose = async (id) => {
-    await api.put(`/jobs/${id}`, { status: "closed" });
+    await api.patch(`/jobs/${id}`, { status: "closed" });
     setJobs((prev) =>
       prev.map((j) => (j._id === id ? { ...j, status: "closed" } : j))
     );
@@ -140,7 +142,7 @@ export default function RecruiterDashboard() {
     <div className="page">
       <div className="page-header">
         <h1>Recruiter Dashboard</h1>
-        <Link to="/post-job" className="btn btn-primary">
+        <Link to="/recruiter/jobs/create" className="btn btn-primary">
           + Post New Job
         </Link>
       </div>
@@ -148,7 +150,7 @@ export default function RecruiterDashboard() {
       {jobs.length === 0 ? (
         <div className="card" style={{ color: "#64748b" }}>
           You have not posted any jobs yet.{" "}
-          <Link to="/post-job" className="link">
+          <Link to="/recruiter/jobs/create" className="link">
             Post your first job →
           </Link>
         </div>
@@ -180,7 +182,10 @@ export default function RecruiterDashboard() {
                 </p>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flexShrink: 0 }}>
-                <Link to={`/edit-job/${job._id}`} className="btn btn-secondary btn-sm">
+                <Link
+                  to={`/recruiter/jobs/${job._id}/edit`}
+                  className="btn btn-secondary btn-sm"
+                >
                   Edit
                 </Link>
                 {job.status === "open" && (
@@ -197,13 +202,19 @@ export default function RecruiterDashboard() {
                 >
                   Delete
                 </button>
-                <button
+                <Link
+                  to={`/recruiter/applicants/${job._id}`}
                   className="btn btn-primary btn-sm"
+                >
+                  Applicants
+                </Link>
+                <button
+                  className="btn btn-secondary btn-sm"
                   onClick={() =>
                     setExpanded(expanded === job._id ? null : job._id)
                   }
                 >
-                  {expanded === job._id ? "Hide Applicants" : "View Applicants"}
+                  {expanded === job._id ? "Hide" : "Quick view"}
                 </button>
               </div>
             </div>

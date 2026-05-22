@@ -18,7 +18,8 @@ export default function ApplicantsPage() {
           api.get(`/jobs/${jobId}`),
           api.get(`/jobs/${jobId}/applicants`),
         ]);
-        setJob(jobRes.data);
+        const jobData = jobRes.data.job || jobRes.data;
+        setJob(jobData);
         setApplicants(applicantsRes.data.applicants || []);
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load applicants.");
@@ -79,9 +80,9 @@ export default function ApplicantsPage() {
               <div style={{ flex: 1 }}>
                 <p style={{ fontWeight: 600, fontSize: 14 }}>{app.user?.name || "Unknown"}</p>
                 <p style={{ fontSize: 13, color: "#64748b" }}>{app.user?.email || "No email provided"}</p>
-                {app.user?.extractedSkills?.length > 0 && (
+                {app.user?.skills?.length > 0 && (
                   <div style={{ marginTop: 8 }}>
-                    {app.user.extractedSkills.slice(0, 6).map((skill) => (
+                    {app.user.skills.slice(0, 6).map((skill) => (
                       <SkillChip key={skill} skill={skill} />
                     ))}
                   </div>

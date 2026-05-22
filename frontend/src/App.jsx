@@ -22,7 +22,8 @@ import EditProfilePage from "./pages/EditProfilePage";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminJobsPage from "./pages/AdminJobsPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
-
+import AdminRecruitersPage from "./pages/AdminRecruitersPage";
+ 
 export default function App() {
   return (
     <BrowserRouter>
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/jobs" element={<AdminJobsPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/recruiters" element={<AdminRecruitersPage />} />
         </Route>
 
         {/* Fallback */}

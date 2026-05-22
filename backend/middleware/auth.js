@@ -27,6 +27,7 @@ const protect = async (req, res, next) => {
     const userId = decoded._id || decoded.id; // Support both _id and id
     const user = await User.findById(userId).select("-password");
 
+console.log("DEBUG: Middleware found user:", user.email, "with role:", user.role);
     if (!user) {
       return res.status(401).json({
         success: false,

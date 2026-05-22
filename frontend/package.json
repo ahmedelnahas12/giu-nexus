@@ -1,6 +1,7 @@
 {
   "name": "giu-nexus-frontend",
   "version": "1.0.0",
+  "proxy": "http://localhost:5005",
   "private": true,
   "dependencies": {
     "axios": "^1.16.1",

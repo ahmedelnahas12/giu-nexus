@@ -1,11 +1,12 @@
 import axios from "axios";
 
-// 1. Create your centralized axios instance
 const api = axios.create({
-  baseURL: "http://localhost:5005/api/v1", // Keeping your base API route path
+  // Hard-code this instead of using the variable to rule out .env issues
+  baseURL: "http://localhost:5005/api/v1", 
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 // 2. Request Interceptor: Attach the token automatically to every request

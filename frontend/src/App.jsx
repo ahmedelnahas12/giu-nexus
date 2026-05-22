@@ -3,6 +3,9 @@ import Navbar from "./components/Navbar";
 import PrivateRoute from "./components/PrivateRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage"; 
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 import HomePage from './pages/HomePage';
 import Profile from "./pages/Profile";
 import JobDetail from "./pages/JobDetail";
@@ -10,34 +13,33 @@ import MyApplications from "./pages/MyApplications";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import PostJob from "./pages/PostJob";
 import EditJob from "./pages/EditJob";
-import ApplicantsPage from "./pages/ApplicantsPage";
 import AdminPanel from "./pages/AdminPanel";
-import SavedJobs from "./pages/SavedJobs";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
+import ApplicantsPage from "./pages/ApplicantsPage";
 import JobListPage from "./pages/JobListPage";
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
-
-import ChangePasswordPage from "./pages/ChangePasswordPage";
+import SavedJobs from "./pages/SavedJobs";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Navbar />
       <Routes>
+        {/* Public Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route path="/jobs" element={<JobListPage />} />
 
+        {/* Protected Routes (General) */}
         <Route element={<PrivateRoute />}>
-        <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/change-password" element={<ChangePasswordPage />} />
           <Route path="/jobs/:id" element={<JobDetail />} />
         </Route>
 
+        {/* Role-Specific Routes */}
         <Route element={<PrivateRoute roles={["jobSeeker"]} />}>
           <Route path="/my-applications" element={<MyApplications />} />
           <Route path="/saved-jobs" element={<SavedJobs />} />
@@ -59,6 +61,7 @@ export default function App() {
           <Route path="/admin" element={<AdminPanel />} />
         </Route>
 
+        {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; // Link and useNavigate MUST be here
 import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
 
@@ -31,11 +31,25 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1>GIU Nexus</h1>
-        <p>Sign in to your account</p>
+    <div className="login-page-container" style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: '100vh',
+      backgroundColor: '#f4f4f9'
+    }}>
+      <div className="auth-card" style={{
+        padding: '40px',
+        background: 'white',
+        borderRadius: '8px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+        width: '400px'
+      }}>
+        <h1 style={{ textAlign: 'center' }}>GIU Nexus</h1>
+        <p style={{ textAlign: 'center' }}>Sign in to your account</p>
+        
         {error && <div className="alert alert-error">{error}</div>}
+        
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Email Address</label>
@@ -61,19 +75,25 @@ export default function Login() {
               placeholder="Your password"
             />
           </div>
+
+          <div style={{ marginTop: '-10px', marginBottom: '15px', textAlign: 'right' }}>
+            <Link to="/forgot-password" style={{ color: '#007bff', textDecoration: 'none', fontSize: '14px' }}>
+              Forgot Password?
+            </Link>
+          </div>
+
           <button
             className="btn btn-primary"
-            style={{ width: "100%" }}
+            style={{ width: "100%", padding: '10px' }}
             disabled={loading}
           >
             {loading ? "Signing in…" : "Sign In"}
           </button>
         </form>
-        <p className="text-center mt-16" style={{ fontSize: 14 }}>
+        
+        <p className="text-center mt-16" style={{ fontSize: 14, textAlign: 'center', marginTop: '20px' }}>
           Don't have an account?{" "}
-          <Link to="/register" className="link">
-            Register here
-          </Link>
+          <Link to="/register" className="link">Register here</Link>
         </p>
       </div>
     </div>

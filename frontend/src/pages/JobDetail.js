@@ -22,9 +22,12 @@ export default function JobDetail() {
       .finally(() => setLoading(false));
 
     if (user?.role === "jobSeeker") {
-      api.get("/applications/my").then(({ data }) => {
-        setApplied(data.some((a) => a.job?._id === id));
-      });
+      if (user?.role === "jobSeeker") {
+        api.get("/applications/my").then(({ data }) => {
+          // Only run .some() if data is an array
+          setApplied(Array.isArray(data) && data.some((a) => a.job?._id === id));
+        });
+      }
     }
   }, [id]);
 

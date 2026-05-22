@@ -22,7 +22,7 @@ const JobCard = ({ job, isInitiallySaved }) => {
     setLoadingSave(true);
     try {
       // Hits the single toggle endpoint defined in your Milestone 2 backend
-      const response = await api.post(`/api/v1/jobs/${job._id}/save`);
+      const response = await api.post(`/jobs/${job._id}/save`);
       
       // Read the backend's saved boolean indicator to update state optimistically
       if (response.data && typeof response.data.saved !== 'undefined') {

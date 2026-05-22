@@ -15,18 +15,23 @@ export default function Navbar() {
       <Link to="/" className="brand">
         GIU Nexus
       </Link>
-      <div style={{ display: "flex", alignItems: "center" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {!user && (
           <>
+            <Link to="/jobs">Jobs</Link>
             <Link to="/login">Login</Link>
             <Link to="/register">Register</Link>
+            <Link to="/forgot-password">Forgot password</Link>
           </>
         )}
         {user?.role === "jobSeeker" && (
           <>
-            <Link to="/">Browse Jobs</Link>
+            <Link to="/jobs">Jobs</Link>
+            <Link to="/jobs/recommended">Recommended</Link>
+            <Link to="/jobs/saved">Saved</Link>
             <Link to="/my-applications">My Applications</Link>
             <Link to="/profile">Profile</Link>
+            <Link to="/profile/change-password">Change password</Link>
           </>
         )}
         {user?.role === "recruiter" && (
@@ -38,10 +43,14 @@ export default function Navbar() {
               </>
             )}
             <Link to="/profile">Profile</Link>
+            <Link to="/profile/change-password">Change password</Link>
           </>
         )}
         {user?.role === "admin" && (
-          <Link to="/admin">Admin Panel</Link>
+          <>
+            <Link to="/admin">Admin Panel</Link>
+            <Link to="/profile/change-password">Change password</Link>
+          </>
         )}
         {user && (
           <button onClick={handleLogout}>Logout</button>

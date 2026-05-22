@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
+import CategoryBadge from "../components/CategoryBadge";
 
 export default function JobDetail() {
   const { id } = useParams();
@@ -75,7 +76,7 @@ export default function JobDetail() {
             <div className="job-meta" style={{ marginTop: 14 }}>
               <span>📍 {job.location}</span>
               <span>💼 {job.type}</span>
-              <span className="badge badge-category">{job.category}</span>
+              <CategoryBadge category={job.category} />
               {job.salary && <span>💰 EGP {job.salary.toLocaleString()} / mo</span>}
               <span>👥 {job.totalSlots} open slot{job.totalSlots !== 1 ? "s" : ""}</span>
             </div>

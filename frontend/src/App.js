@@ -10,8 +10,15 @@ import MyApplications from "./pages/MyApplications";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import PostJob from "./pages/PostJob";
 import EditJob from "./pages/EditJob";
+import ApplicantsPage from "./pages/ApplicantsPage";
 import AdminPanel from "./pages/AdminPanel";
 import SavedJobs from "./pages/SavedJobs";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import JobListPage from "./pages/JobListPage";
+import RecommendedJobsPage from "./pages/RecommendedJobsPage";
+
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 export default function App() {
   return (
@@ -20,22 +27,32 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/jobs" element={<JobListPage />} />
 
         <Route element={<PrivateRoute />}>
         <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/change-password" element={<ChangePasswordPage />} />
           <Route path="/jobs/:id" element={<JobDetail />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["jobSeeker"]} />}>
           <Route path="/my-applications" element={<MyApplications />} />
           <Route path="/saved-jobs" element={<SavedJobs />} />
+          <Route path="/jobs/recommended" element={<RecommendedJobsPage />} />
+          
         </Route>
 
         <Route element={<PrivateRoute roles={["recruiter"]} />}>
           <Route path="/recruiter" element={<RecruiterDashboard />} />
+          <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
           <Route path="/post-job" element={<PostJob />} />
+          <Route path="/recruiter/jobs/create" element={<PostJob />} />
           <Route path="/edit-job/:id" element={<EditJob />} />
+          <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
+          <Route path="/recruiter/applicants/:jobId" element={<ApplicantsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["admin"]} />}>

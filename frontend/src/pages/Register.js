@@ -24,8 +24,8 @@ export default function Register() {
     setLoading(true);
     try {
       const { data } = await api.post("/auth/register", form);
-      login(data);
-      if (data.role === "recruiter") navigate("/recruiter");
+      login(data.token, data.user);
+      if (data.user.role === "recruiter") navigate("/recruiter");
       else navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed. Please try again.");

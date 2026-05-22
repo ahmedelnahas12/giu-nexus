@@ -26,9 +26,14 @@ export default function Navbar() {
         )}
         {user?.role === "jobSeeker" && (
           <>
+<<<<<<< HEAD
+            <Link to="/">Browse Jobs</Link>
+            <Link to="/saved-jobs">Saved Jobs</Link>
+=======
             <Link to="/jobs">Jobs</Link>
             <Link to="/jobs/recommended">Recommended</Link>
             <Link to="/jobs/saved">Saved</Link>
+>>>>>>> 0331ad22c1bf53b057df4e74235c87e4f8f96cf8
             <Link to="/my-applications">My Applications</Link>
             <Link to="/profile">Profile</Link>
             <Link to="/profile/change-password">Change password</Link>

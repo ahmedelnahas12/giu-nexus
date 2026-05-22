@@ -17,7 +17,7 @@ import AdminPanel from "./pages/AdminPanel";
 import ApplicantsPage from "./pages/ApplicantsPage";
 import JobListPage from "./pages/JobListPage";
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
-import SavedJobs from "./pages/SavedJobs";
+import SavedJobsPage from "./pages/SavedJobsPage";
 
 export default function App() {
   return (
@@ -41,10 +41,9 @@ export default function App() {
 
         {/* Role-Specific Routes */}
         <Route element={<PrivateRoute roles={["jobSeeker"]} />}>
-          <Route path="/my-applications" element={<MyApplications />} />
-          <Route path="/saved-jobs" element={<SavedJobs />} />
-          <Route path="/jobs/recommended" element={<RecommendedJobsPage />} />
-          
+  <Route path="/my-applications" element={<MyApplications />} />
+  <Route path="/saved-jobs" element={<SavedJobsPage />} />
+  <Route path="/jobs/recommended" element={<RecommendedJobsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["recruiter"]} />}>

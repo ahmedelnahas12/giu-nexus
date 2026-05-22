@@ -23,11 +23,20 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
+      // 1. Make the API call once
       const { data } = await api.post("/auth/register", form);
-      login(data);
-      if (data.role === "recruiter") navigate("/recruiter");
-      else navigate("/");
+      
+      // 2. Check the response status
+      if (data.role === "recruiter" && data.status === "pending") {
+        setError("Account created! Please wait for admin approval.");
+      } else {
+        // 3. If not pending, log them in and redirect
+        login(data);
+        if (data.role === "recruiter") navigate("/recruiter");
+        else navigate("/");
+      }
     } catch (err) {
+      // 4. Handle errors
       setError(err.response?.data?.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);

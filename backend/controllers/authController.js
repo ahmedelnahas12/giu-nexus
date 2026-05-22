@@ -69,6 +69,10 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+    // --- ADD THESE TWO LINES HERE ---
+    console.log("DEBUG: Attempting login for email:", email);
+    console.log("DEBUG: Incoming password length:", password ? password.length : 0);
 
     const user = await User.findOne({ email }).select("+password");
     if (!user) {

@@ -2,33 +2,37 @@ import React, { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext();
 
+function readStoredSession() {
+  try {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const token = localStorage.getItem("token") || null;
+    return { user, token };
+  } catch {
+    return { user: null, token: null };
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("user")) || null;
-    } catch {
-      return null;
-    }
-  });
+  const [session, setSession] = useState(readStoredSession);
+  const [user, setUser] = useState(session.user);
+  const [token, setToken] = useState(session.token);
 
   const login = (data) => {
-    // 🛡️ CRITICAL FIX: Extract the inner user object and token string from the backend response
-    if (data && data.user) {
-      localStorage.setItem("user", JSON.stringify(data.user));
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-      }
-      setUser(data.user);
-    } else {
-      // Fallback if data is already just the user profile
-      localStorage.setItem("user", JSON.stringify(data));
-      setUser(data);
-    }
+    // Handle both { user, token } format or just { user } format
+    const newUser = data.user || data;
+    const newToken = data.token || localStorage.getItem("token");
+
+    localStorage.setItem("user", JSON.stringify(newUser));
+    if (newToken) localStorage.setItem("token", newToken);
+    
+    setUser(newUser);
+    setToken(newToken);
   };
 
   const logout = () => {
-    localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setToken(null);
     setUser(null);
   };
 
@@ -39,7 +43,9 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
+    <AuthContext.Provider
+      value={{ user, token, login, logout, updateUser, isAuthenticated: !!token }}
+    >
       {children}
     </AuthContext.Provider>
   );

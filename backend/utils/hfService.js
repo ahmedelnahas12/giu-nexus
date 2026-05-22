@@ -1,11 +1,14 @@
 const axios = require('axios');
 
+const HF_TOKEN = process.env.HF_TOKEN || process.env.HUGGINGFACE_API_KEY;
+const HF_INFERENCE_URL = "https://router.huggingface.co/hf-inference";
+
 exports.extractSkills = async (bio) => {
     try {
     
         const response = await axios({
             method: 'post',
-            url: 'https://api-inference.huggingface.co/models/facebook/bart-large-mnli',
+            url: `${HF_INFERENCE_URL}/models/facebook/bart-large-mnli`,
             data: {
                 inputs: bio,
                 parameters: { 
@@ -13,7 +16,7 @@ exports.extractSkills = async (bio) => {
                 }
             },
             headers: { 
-                'Authorization': `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
+                'Authorization': `Bearer ${HF_TOKEN}`,
                 'Content-Type': 'application/json'
             }
         });

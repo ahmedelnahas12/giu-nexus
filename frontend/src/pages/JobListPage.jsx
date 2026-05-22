@@ -28,7 +28,7 @@ const JobListPage = () => {
       if (filters.type) queryParams.append('type', filters.type);
       if (filters.status) queryParams.append('status', filters.status);
 
-      const response = await api.get(`/api/v1/jobs?${queryParams.toString()}`);
+      const response = await api.get(`/jobs?${queryParams.toString()}`);
       
       // Handle potential variations in backend return envelopes safely
       if (Array.isArray(response.data)) {

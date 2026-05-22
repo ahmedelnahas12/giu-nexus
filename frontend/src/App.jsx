@@ -14,6 +14,10 @@ import RecruiterDashboard from "./pages/RecruiterDashboard";
 import PostJob from "./pages/PostJob";
 import EditJob from "./pages/EditJob";
 import AdminPanel from "./pages/AdminPanel";
+import ApplicantsPage from "./pages/ApplicantsPage";
+import JobListPage from "./pages/JobListPage";
+import RecommendedJobsPage from "./pages/RecommendedJobsPage";
+import SavedJobsPage from "./pages/SavedJobsPage";
 
 export default function App() {
   return (
@@ -25,24 +29,31 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        <Route path="/jobs" element={<JobListPage />} />
 
         {/* Protected Routes (General) */}
         <Route element={<PrivateRoute />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/change-password" element={<ChangePasswordPage />} />
           <Route path="/jobs/:id" element={<JobDetail />} />
         </Route>
 
         {/* Role-Specific Routes */}
         <Route element={<PrivateRoute roles={["jobSeeker"]} />}>
           <Route path="/my-applications" element={<MyApplications />} />
+          <Route path="/jobs/recommended" element={<RecommendedJobsPage />} />
+          <Route path="/jobs/saved" element={<SavedJobsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["recruiter"]} />}>
           <Route path="/recruiter" element={<RecruiterDashboard />} />
+          <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
           <Route path="/post-job" element={<PostJob />} />
+          <Route path="/recruiter/jobs/create" element={<PostJob />} />
           <Route path="/edit-job/:id" element={<EditJob />} />
+          <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
+          <Route path="/recruiter/applicants/:jobId" element={<ApplicantsPage />} />
         </Route>
 
         <Route element={<PrivateRoute roles={["admin"]} />}>

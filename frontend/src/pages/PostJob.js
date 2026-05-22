@@ -16,6 +16,7 @@ export default function PostJob() {
     salary: "",
     totalSlots: 1,
   });
+  const [createdJob, setCreatedJob] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,8 +37,8 @@ export default function PostJob() {
         salary: form.salary ? Number(form.salary) : null,
         totalSlots: Number(form.totalSlots),
       };
-      await api.post("/jobs", payload);
-      navigate("/recruiter");
+      const { data } = await api.post("/jobs", payload);
+      setCreatedJob(data);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to post job. Please try again.");
     } finally {
@@ -56,7 +57,58 @@ export default function PostJob() {
           based on the title, description, and requirements you provide.
         </p>
         {error && <div className="alert alert-error">{error}</div>}
-        <form onSubmit={handleSubmit}>
+        {createdJob ? (
+          <div>
+            <div className="alert alert-success">
+              Job posted successfully! The AI assigned the category below.
+            </div>
+            <div className="form-group">
+              <label>Category</label>
+              <input
+                className="form-input"
+                value={createdJob.category || "Unassigned"}
+                readOnly
+              />
+            </div>
+            <div className="form-group">
+              <label>Job Title</label>
+              <input className="form-input" value={createdJob.title} readOnly />
+            </div>
+            <div className="form-group">
+              <label>Company</label>
+              <input className="form-input" value={createdJob.company} readOnly />
+            </div>
+            <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={() => navigate("/recruiter")}
+              >
+                Back to Dashboard
+              </button>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => {
+                  setCreatedJob(null);
+                  setForm({
+                    title: "",
+                    company: "",
+                    description: "",
+                    requirements: "",
+                    location: "",
+                    type: "internship",
+                    salary: "",
+                    totalSlots: 1,
+                  });
+                }}
+              >
+                Post another job
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit}>
           <div className="grid-2">
             <div className="form-group">
               <label>Job Title *</label>
@@ -171,6 +223,7 @@ export default function PostJob() {
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

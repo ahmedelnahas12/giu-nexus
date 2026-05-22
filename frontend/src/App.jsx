@@ -18,6 +18,7 @@ import ApplicantsPage from "./pages/ApplicantsPage";
 import JobListPage from "./pages/JobListPage";
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
 import SavedJobsPage from "./pages/SavedJobsPage";
+import EditProfilePage from "./pages/EditProfilePage";
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
         <Route element={<PrivateRoute />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/edit" element={<EditProfilePage />} />
           <Route path="/profile/change-password" element={<ChangePasswordPage />} />
           <Route path="/jobs/:id" element={<JobDetail />} />
         </Route>

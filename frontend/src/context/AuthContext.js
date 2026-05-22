@@ -17,16 +17,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(session.user);
   const [token, setToken] = useState(session.token);
 
-  const login = (data) => {
-    // Handle both { user, token } format or just { user } format
-    const newUser = data.user || data;
-    const newToken = data.token || localStorage.getItem("token");
-
-    localStorage.setItem("user", JSON.stringify(newUser));
-    if (newToken) localStorage.setItem("token", newToken);
+  const login = (token, user) => { 
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("token", token);
     
-    setUser(newUser);
-    setToken(newToken);
+    setUser(user);
+    setToken(token);
   };
 
   const logout = () => {

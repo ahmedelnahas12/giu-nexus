@@ -1,69 +1,80 @@
-import React, { useState } from 'react';
-import api from '../services/api';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
+import Spinner from "../components/Spinner";
+
+const GENERIC_SUCCESS_MESSAGE =
+  "If an account exists for that email, you will receive password reset instructions shortly.";
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-
-  const handleChange = (e) => setEmail(e.target.value);
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess(false);
+    setLoading(true);
+
     try {
-      const { data } = await api.post('/auth/forgot-password', { email });
-      setMessage(data.message || "Check your email for the reset link.");
-      setError('');
+      await api.post("/auth/forgot-password", { email });
+      setSuccess(true);
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong.");
-      setMessage('');
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again later."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="auth-wrapper" style={{
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      minHeight: '100vh',
-      backgroundColor: '#f4f4f9'
-    }}>
-      <div className="auth-card" style={{
-        padding: '40px',
-        background: 'white',
-        borderRadius: '8px',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-        width: '400px'
-      }}>
-        <h1 style={{ textAlign: 'center' }}>Forgot Password</h1>
-        <p style={{ textAlign: 'center', marginBottom: '20px' }}>
-          Enter your email to receive a password reset link.
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h1>GIU Nexus</h1>
+        <p>Reset your password</p>
+
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && (
+          <div className="alert alert-success">{GENERIC_SUCCESS_MESSAGE}</div>
+        )}
+
+        {loading ? (
+          <Spinner label="Sending reset instructions…" />
+        ) : success ? null : (
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Email Address</label>
+              <input
+                className="form-input"
+                type="email"
+                name="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+            </div>
+            <button
+              className="btn btn-primary"
+              style={{ width: "100%" }}
+              type="submit"
+            >
+              Send Reset Link
+            </button>
+          </form>
+        )}
+
+        <p className="text-center mt-16" style={{ fontSize: 14 }}>
+          Remember your password?{" "}
+          <Link to="/login" className="link">
+            Back to sign in
+          </Link>
         </p>
-        
-        {message && <div style={{ color: 'green', marginBottom: '10px' }}>{message}</div>}
-        {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-        
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email Address</label>
-            <input
-              className="form-input"
-              type="email"
-              value={email}
-              onChange={handleChange}
-              required
-              placeholder="you@example.com"
-              style={{ width: '100%', padding: '10px', marginTop: '5px' }}
-            />
-          </div>
-          <button 
-            type="submit" 
-            className="btn btn-primary" 
-            style={{ width: '100%', marginTop: '20px', padding: '10px' }}
-          >
-            Send Reset Link
-          </button>
-        </form>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export default function Navbar() {
         GIU Nexus
       </Link>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-      <Link to="/">Home</Link>
+        <Link to="/">Home</Link>
         {!user && (
           <>
             <Link to="/jobs">Jobs</Link>
@@ -37,11 +37,9 @@ export default function Navbar() {
         )}
         {user?.role === "recruiter" && (
           <>
+            <Link to="/recruiter/dashboard">Dashboard</Link>
             {user.status === "approved" && (
-              <>
-                <Link to="/recruiter">Dashboard</Link>
-                <Link to="/recruiter/jobs/create">Post Job</Link>
-              </>
+              <Link to="/recruiter/jobs/create">Post Job</Link>
             )}
             <Link to="/profile">Profile</Link>
             <Link to="/profile/change-password">Change password</Link>

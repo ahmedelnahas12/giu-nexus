@@ -47,18 +47,28 @@ exports.register = async (req, res) => {
       status: role === "recruiter" ? "pending" : "approved",
     });
 
+    const userPayload = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+    };
+
+    if (role === "recruiter" && user.status === "pending") {
+      return res.status(201).json({
+        success: true,
+        user: userPayload,
+        message: "Account created. Your recruiter account is pending admin approval.",
+      });
+    }
+
     const token = generateToken(user);
 
     res.status(201).json({
       success: true,
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        status: user.status,
-      },
+      user: userPayload,
     });
   } catch (err) {
     res.status(err.statusCode || 500).json({ success: false, message: err.message });

@@ -38,7 +38,7 @@ export default function PostJob() {
         totalSlots: Number(form.totalSlots),
       };
       const { data } = await api.post("/jobs", payload);
-      setCreatedJob(data);
+      setCreatedJob(data.job || data);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to post job. Please try again.");
     } finally {
@@ -82,7 +82,7 @@ export default function PostJob() {
               <button
                 className="btn btn-primary"
                 type="button"
-                onClick={() => navigate("/recruiter")}
+                onClick={() => navigate("/recruiter/dashboard")}
               >
                 Back to Dashboard
               </button>
@@ -217,7 +217,7 @@ export default function PostJob() {
             <button
               className="btn btn-secondary"
               type="button"
-              onClick={() => navigate("/recruiter")}
+              onClick={() => navigate("/recruiter/dashboard")}
             >
               Cancel
             </button>

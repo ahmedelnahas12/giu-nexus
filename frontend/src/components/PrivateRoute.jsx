@@ -3,9 +3,9 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function PrivateRoute({ roles }) {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!isAuthenticated && !user) return <Navigate to="/login" replace />;
 
   // Case-insensitive checking loop ensures capitalization bugs NEVER crash your routing
   if (roles) {

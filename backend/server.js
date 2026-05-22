@@ -9,13 +9,10 @@ const app = express();
 // Middleware
 app.use(cors({
   origin: "http://localhost:3000", 
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   credentials: true
 }));
 app.use(express.json());
-
-// Database Connection
-connectDB();
 
 // Routes
 app.use("/api/v1/auth", require("./routes/authRoutes"));
@@ -33,8 +30,17 @@ app.get("/", (req, res) => {
 // Error Handling Middleware
 app.use(errorHandler);
 
-// Server Start
-const PORT = process.env.PORT || 5005; // Matches the 5005 you used in Postman
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+// Server Start (after MongoDB is ready)
+const PORT = process.env.PORT || 5005;
+
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer().catch((err) => {
+  console.error("Failed to start server:", err.message);
+  process.exit(1);
 });

@@ -19,9 +19,9 @@ export default function Login() {
     setLoading(true);
     try {
       const { data } = await api.post("/auth/login", form);
-      login(data);
-      if (data.role === "admin") navigate("/admin");
-      else if (data.role === "recruiter") navigate("/recruiter");
+      login(data.token, data.user);
+      if (data.user.role === "admin") navigate("/admin");
+      else if (data.user.role === "recruiter") navigate("/recruiter");
       else navigate("/");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed. Please try again.");

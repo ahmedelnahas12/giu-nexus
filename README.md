@@ -4,25 +4,12 @@ A full-stack MERN web application built for German International University's So
 
 GIU Nexus connects university students with internship and job opportunities through AI-powered features: automatic skill extraction from student bios, intelligent job classification, and personalized job recommendations using sentence embeddings.
 
-## Team Members
-
-| Name | Role |
-|------|------|
-| eyadazab1 | Team Lead / Core Backend |
-| Ahmed Mohamed | Application Contributor |
-| Aya Mohamed | JobPost Contributor |
-| Aya eldabea | JobPost Contributor |
-| omar-abdelhadi | User Contributor |
-| ahmed salah | User Contributor |
-| mohammed khaled | Application Contributor |
-
-
 ## Tech Stack
 
-- **Frontend:** React, Axios
+- **Frontend:** React, Axios, React Router v6
 - **Backend:** Node.js, Express
 - **Database:** MongoDB, Mongoose
-- **AI Integration:** Hugging Face Inference API (Zero-shot classification, NER, Sentence Embeddings)
+- **AI Integration:** Hugging Face Inference API (Zero-shot classification, NER, Sentence Embeddings, Cover Letter Generation)
 - **Auth:** JWT + bcryptjs
 
 ## Features
@@ -30,9 +17,10 @@ GIU Nexus connects university students with internship and job opportunities thr
 - Smart Job Listings with AI category classification
 - AI Skill Extraction from student profile bios
 - Personalized Job Recommendations via sentence embeddings
+- **AI Cover Letter Suggestion** — generates a draft cover letter from the applicant's bio + job description
 - Application Tracking (pending → shortlisted / rejected)
 - Recruiter Dashboard with applicant management
-- Admin Panel for recruiter approval and platform analytics
+- Admin Panel for recruiter approval, job management, user management, and platform analytics
 
 ## Getting Started
 
@@ -46,7 +34,7 @@ GIU Nexus connects university students with internship and job opportunities thr
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-org/giu-nexus.git
+git clone https://github.com/ahmedelnahas12/giu-nexus.git
 cd giu-nexus
 
 # Install backend dependencies
@@ -71,27 +59,47 @@ npm start
 ```
 giu-nexus/
 ├── backend/
+│   ├── controllers/
 │   ├── models/
 │   │   ├── User.js
 │   │   ├── JobPost.js
 │   │   └── Application.js
+│   ├── routes/
+│   ├── middleware/
+│   ├── services/
+│   ├── utils/
 │   ├── server.js
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
-│   └── (React app — Task 3)
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       ├── services/
+│       └── App.jsx
 ├── .gitignore
 └── README.md
 ```
 
 ## Milestones
 
-- [x] **Task 1:** Repository setup, Git workflow, Mongoose schema design
-- [ ] **Task 2:** Backend — Express, auth, RBAC, CRUD, Hugging Face integration
-- [ ] **Task 3:** Frontend — React UI for all user flows
+- [x] **Milestone 1:** Repository setup, Git workflow, Mongoose schema design
+- [x] **Milestone 2:** Backend — Express, auth, RBAC, CRUD, Hugging Face integration
+- [x] **Milestone 3:** Frontend — React UI for all user flows
 
 ## Course Info
 
-**Course:** Software Engineering, Spring 2026  
-**Instructor:** Dr. John Zaki  
+**Course:** Software Engineering, Spring 2026
+**Instructor:** Dr. John Zaki
 **University:** German International University (GIU)
+
+## Contributors
+
+- [eyadazab1](https://github.com/ahmedelnahas12/giu-nexus/commits?author=eyadazab1)
+- [Ahmed Mohamed](https://github.com/ahmedelnahas12/giu-nexus/commits?author=ahmedelnahas12)
+- [Aya Mohamed](https://github.com/ahmedelnahas12/giu-nexus/commits?author=aya-mohamed)
+- [Aya Eldabea](https://github.com/ahmedelnahas12/giu-nexus/commits?author=aya-eldabea)
+- [Omar Abdelhadi](https://github.com/ahmedelnahas12/giu-nexus/commits?author=omar-abdelhadi)
+- [Ahmed Salah](https://github.com/ahmedelnahas12/giu-nexus/commits?author=ahmed-salah)
+- [Mohammed Khaled](https://github.com/ahmedelnahas12/giu-nexus/commits?author=mohammed-khaled)

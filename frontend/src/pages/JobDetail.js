@@ -9,6 +9,7 @@ export default function JobDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [job, setJob] = useState(null);
   const [coverLetter, setCoverLetter] = useState("");
   const [application, setApplication] = useState(null);
@@ -19,6 +20,11 @@ export default function JobDetail() {
   const [savingBookmark, setSavingBookmark] = useState(false);
   const [msg, setMsg] = useState({ text: "", type: "" });
 
+  // ── AI Cover Letter state ──────────────────────────────────────────────────
+  const [generatingCoverLetter, setGeneratingCoverLetter] = useState(false);
+  const [coverLetterError, setCoverLetterError] = useState("");
+
+  // ── Load job ───────────────────────────────────────────────────────────────
   useEffect(() => {
     const loadJob = async () => {
       try {
@@ -30,10 +36,10 @@ export default function JobDetail() {
         setLoading(false);
       }
     };
-
     loadJob();
   }, [id]);
 
+  // ── Load seeker context (application + saved state) ───────────────────────
   useEffect(() => {
     if (user?.role !== "jobSeeker") return;
 
@@ -62,6 +68,7 @@ export default function JobDetail() {
     loadSeekerData();
   }, [id, user]);
 
+  // ── Handlers ───────────────────────────────────────────────────────────────
   const handleSaveToggle = async () => {
     if (!job || job.status !== "open") return;
     setSavingBookmark(true);
@@ -74,8 +81,7 @@ export default function JobDetail() {
       }
     } catch (err) {
       setMsg({
-        text:
-          err.response?.data?.message || "Could not update saved status.",
+        text: err.response?.data?.message || "Could not update saved status.",
         type: "error",
       });
     } finally {
@@ -88,7 +94,9 @@ export default function JobDetail() {
     setMsg({ text: "", type: "" });
     try {
       const { data } = await api.post(`/jobs/${id}/apply`, { coverLetter });
-      setApplication(data.application || { status: "pending", job: { _id: id } });
+      setApplication(
+        data.application || { status: "pending", job: { _id: id } }
+      );
       setShowApplyModal(false);
       setMsg({ text: "Application submitted successfully!", type: "success" });
     } catch (err) {
@@ -101,6 +109,26 @@ export default function JobDetail() {
     }
   };
 
+  // ── BONUS: AI Cover Letter ─────────────────────────────────────────────────
+  const handleGenerateCoverLetter = async () => {
+    setGeneratingCoverLetter(true);
+    setCoverLetterError("");
+    try {
+      const { data } = await api.post(`/jobs/${id}/cover-letter-suggestion`);
+      const suggestion =
+        data.coverLetter || data.suggestion || data.text || "";
+      setCoverLetter(suggestion);
+    } catch (err) {
+      setCoverLetterError(
+        err.response?.data?.message ||
+          "Could not generate a suggestion. Please try again."
+      );
+    } finally {
+      setGeneratingCoverLetter(false);
+    }
+  };
+
+  // ── Render guards ──────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="page">
@@ -131,6 +159,7 @@ export default function JobDetail() {
       </button>
 
       <div className="grid-2" style={{ alignItems: "start" }}>
+        {/* ── Left: job details ── */}
         <div>
           <div className="card">
             <div
@@ -171,16 +200,11 @@ export default function JobDetail() {
                 )}
               </div>
             </div>
-            <p
-              style={{
-                fontSize: 16,
-                color: "#2563eb",
-                fontWeight: 600,
-                marginTop: 6,
-              }}
-            >
+
+            <p style={{ fontSize: 16, color: "#2563eb", fontWeight: 600, marginTop: 6 }}>
               {job.company}
             </p>
+
             <div className="job-meta" style={{ marginTop: 14 }}>
               <span>📍 {job.location}</span>
               <span>💼 {job.type}</span>
@@ -192,6 +216,7 @@ export default function JobDetail() {
                 👥 {job.totalSlots} open slot{job.totalSlots !== 1 ? "s" : ""}
               </span>
             </div>
+
             <hr className="divider" />
             <h3 style={{ marginBottom: 10 }}>Description</h3>
             <p
@@ -204,6 +229,7 @@ export default function JobDetail() {
             >
               {job.description}
             </p>
+
             {job.requirements?.length > 0 && (
               <>
                 <h3 style={{ marginTop: 20, marginBottom: 10 }}>Requirements</h3>
@@ -211,12 +237,7 @@ export default function JobDetail() {
                   {job.requirements.map((r, i) => (
                     <li
                       key={i}
-                      style={{
-                        fontSize: 14,
-                        color: "#475569",
-                        marginBottom: 6,
-                        lineHeight: 1.5,
-                      }}
+                      style={{ fontSize: 14, color: "#475569", marginBottom: 6, lineHeight: 1.5 }}
                     >
                       {r}
                     </li>
@@ -231,17 +252,21 @@ export default function JobDetail() {
           </div>
         </div>
 
+        {/* ── Right: apply panel ── */}
         {user?.role === "jobSeeker" && (
           <div>
             <div className="card">
               <h2>Apply for this Position</h2>
               {msg.text && (
                 <div
-                  className={`alert alert-${msg.type === "error" ? "error" : "success"}`}
+                  className={`alert alert-${
+                    msg.type === "error" ? "error" : "success"
+                  }`}
                 >
                   {msg.text}
                 </div>
               )}
+
               {hasApplied ? (
                 <div>
                   <p style={{ marginBottom: 12, color: "#64748b", fontSize: 14 }}>
@@ -270,6 +295,7 @@ export default function JobDetail() {
         )}
       </div>
 
+      {/* ── Apply Modal ── */}
       {showApplyModal && (
         <div
           role="dialog"
@@ -288,23 +314,61 @@ export default function JobDetail() {
         >
           <div
             className="card"
-            style={{ maxWidth: 520, width: "100%" }}
+            style={{ maxWidth: 540, width: "100%" }}
             onClick={(e) => e.stopPropagation()}
           >
             <h2 style={{ marginBottom: 8 }}>Submit Application</h2>
             <p style={{ fontSize: 14, color: "#64748b", marginBottom: 16 }}>
               {job.title} at {job.company}
             </p>
-            <div className="form-group">
-              <label>Cover Letter (optional)</label>
+
+            {/* ── BONUS: Generate Cover Letter button ── */}
+            <div style={{ marginBottom: 12 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  marginBottom: 6,
+                }}
+              >
+                <label style={{ fontWeight: 600, fontSize: 14 }}>
+                  Cover Letter{" "}
+                  <span style={{ fontWeight: 400, color: "#94a3b8" }}>
+                    (optional)
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleGenerateCoverLetter}
+                  disabled={generatingCoverLetter}
+                  title="Generate an AI cover letter draft based on your profile and this job"
+                  style={{ fontSize: 12 }}
+                >
+                  {generatingCoverLetter
+                    ? "✨ Generating…"
+                    : "✨ Generate Cover Letter Suggestion"}
+                </button>
+              </div>
+
+              {coverLetterError && (
+                <p style={{ fontSize: 13, color: "#ef4444", marginBottom: 6 }}>
+                  {coverLetterError}
+                </p>
+              )}
+
               <textarea
                 className="form-input"
-                rows={7}
+                rows={8}
                 value={coverLetter}
                 onChange={(e) => setCoverLetter(e.target.value)}
-                placeholder="Introduce yourself and explain why you are a great fit…"
+                placeholder="Introduce yourself and explain why you are a great fit… or click the button above to generate a draft with AI."
               />
             </div>
+
             <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
               <button
                 className="btn btn-primary"

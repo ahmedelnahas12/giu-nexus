@@ -29,7 +29,7 @@ export default function Navbar() {
           <>
             <Link to="/jobs">Jobs</Link>
             <Link to="/jobs/recommended">Recommended</Link>
-            <Link to="/jobs/saved">Saved</Link>
+            <Link to="/saved-jobs">Saved</Link>
             <Link to="/my-applications">My Applications</Link>
             <Link to="/profile">Profile</Link>
             <Link to="/profile/change-password">Change password</Link>

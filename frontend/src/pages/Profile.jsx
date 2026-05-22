@@ -98,6 +98,7 @@ export default function Profile() {
     <div className="page">
       <div className="page-header">
         <h1>My Profile</h1>
+        <Link to="/profile/edit" className="btn btn-secondary">Edit Profile</Link>
         <Link to="/profile/change-password" className="btn btn-secondary btn-sm">
           Change password
         </Link>

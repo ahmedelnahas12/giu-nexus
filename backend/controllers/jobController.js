@@ -123,25 +123,35 @@ exports.getRecommendedJobs = async (req, res) => {
     const studentText = skills.join(", ");
 
     const jobs = await JobPost.find({ status: "open" });
-    const jobTexts = jobs.map((j) => `${j.title} ${j.jobDescription || j.description}`);
+    const publicJobs = jobs.map(toPublicJob);
 
-    if (!studentText || jobTexts.length === 0) {
-      return res.json({ success: true, jobs: jobs.map(toPublicJob) });
+    if (!studentText || jobs.length === 0) {
+      return res.json({ success: true, jobs: publicJobs });
     }
 
-    const embeddings = await hf.featureExtraction({
-      model: "sentence-transformers/all-MiniLM-L6-v2",
-      inputs: [studentText, ...jobTexts],
-    });
+    const jobTexts = jobs.map((j) => `${j.title} ${j.jobDescription || j.description}`);
 
-    const studentVec = embeddings[0];
-    const scored = jobs.map((job, idx) => ({
-      ...toPublicJob(job),
-      score: cosineSimilarity(studentVec, embeddings[idx + 1]),
-    })).sort((a, b) => b.score - a.score);
+    try {
+      const embeddings = await hf.featureExtraction({
+        model: "sentence-transformers/all-MiniLM-L6-v2",
+        inputs: [studentText, ...jobTexts],
+      });
 
-    res.status(200).json({ success: true, jobs: scored });
+      const studentVec = embeddings[0];
+      const scored = jobs
+        .map((job, idx) => ({
+          ...toPublicJob(job),
+          score: cosineSimilarity(studentVec, embeddings[idx + 1]),
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      return res.status(200).json({ success: true, jobs: scored });
+    } catch (hfErr) {
+      console.error("Recommendation HF error:", hfErr.message);
+      return res.status(200).json({ success: true, jobs: publicJobs });
+    }
   } catch (err) {
+    console.error("Recommendation error:", err.message);
     res.status(500).json({ success: false, message: "Recommendation error" });
   }
 };
